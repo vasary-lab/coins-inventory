@@ -26,14 +26,14 @@ ingress:
     geron.io/dns-scope: internal
     traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
   hosts:
-    - host: coins-inventory.vasary.org
+    - host: coin-inventory.vasary.org
       paths:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: coins-inventory-vasary-tls
+    - secretName: coin-inventory-vasary-tls
       hosts:
-        - coins-inventory.vasary.org
+        - coin-inventory.vasary.org
 
 autoscaling:
   enabled: false
