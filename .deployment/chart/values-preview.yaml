@@ -1,0 +1,45 @@
+replicaCount: 1
+
+image:
+  pullPolicy: IfNotPresent
+
+env:
+  - name: APP_ENV
+    value: prod
+  - name: APP_SECRET
+    value: coins-inventory-preview
+  - name: DB_HOST
+    value: coins-inventory-redis
+  - name: DB_PORT
+    value: "6379"
+  - name: DB_USER
+    value: default
+  - name: DB_PASSWORD
+    value: coins-inventory-preview
+
+ingress:
+  enabled: true
+  className: traefik
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    geron.io/dns-scope: internal
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+
+autoscaling:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
+
+redis:
+  enabled: true
+  nameOverride: coins-inventory-redis
+  secret:
+    create: true
+    password: coins-inventory-preview
+  storage:
+    size: 256Mi

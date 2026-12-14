@@ -43,8 +43,7 @@ jobs:
 
       - name: Replace tag in values.yaml
         run: |
-          sed -i 's/tag: .*/tag: "${{ env.TAG }}"/' .deployment/chart/values.yaml
-          sed -i 's/{container_version}/${{ env.COMMIT_SHORT_SHA }}/' .deployment/chart/values.yaml
+          sed -i 's/tag: "0.0.0"/tag: "sha-${{ env.COMMIT_SHORT_SHA }}"/' .deployment/chart/values.yaml
           cat .deployment/chart/values.yaml
 
       - name: Packing chart

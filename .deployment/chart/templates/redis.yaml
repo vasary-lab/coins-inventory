@@ -1,0 +1,28 @@
+{{- if .Values.redis.enabled }}
+apiVersion: redis.redis.opstreelabs.in/v1beta2
+kind: Redis
+metadata:
+  name: {{ include "chart.redisName" . }}
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+spec:
+  kubernetesConfig:
+    image: {{ .Values.redis.image.repository }}:{{ .Values.redis.image.tag }}
+    imagePullPolicy: {{ .Values.redis.image.pullPolicy }}
+    redisSecret:
+      name: {{ include "chart.redisSecretName" . }}
+      key: {{ .Values.redis.secret.key }}
+    resources:
+      {{- toYaml .Values.redis.resources | nindent 6 }}
+    service:
+      serviceType: ClusterIP
+  storage:
+    volumeClaimTemplate:
+      spec:
+        storageClassName: {{ .Values.redis.storage.storageClassName }}
+        accessModes:
+          {{- toYaml .Values.redis.storage.accessModes | nindent 10 }}
+        resources:
+          requests:
+            storage: {{ .Values.redis.storage.size }}
+{{- end }}
