@@ -1,0 +1,62 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: coins-inventory-previews
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "20"
+spec:
+  goTemplate: true
+  goTemplateOptions:
+    - missingkey=error
+  generators:
+    - pullRequest:
+        github:
+          owner: vasary-lab
+          repo: coins-inventory
+        requeueAfterSeconds: 120
+  template:
+    metadata:
+      name: coins-inventory-pr-{{.number}}
+      namespace: argocd
+      finalizers:
+        - resources-finalizer.argocd.argoproj.io
+      labels:
+        app.kubernetes.io/name: coins-inventory
+        app.kubernetes.io/instance: pr-{{.number}}
+        app.kubernetes.io/part-of: coins-inventory-previews
+    spec:
+      project: coins-inventory
+      source:
+        repoURL: https://github.com/vasary-lab/coins-inventory.git
+        targetRevision: '{{.head_sha}}'
+        path: .deployment/chart
+        helm:
+          releaseName: coins-inventory
+          valueFiles:
+            - values-preview.yaml
+          parameters:
+            - name: image.tag
+              value: pr-{{.number}}-{{.head_sha}}
+            - name: ingress.hosts[0].host
+              value: pr-{{.number}}.preview.coin-inventory.vasary.org
+            - name: ingress.hosts[0].paths[0].path
+              value: /
+            - name: ingress.hosts[0].paths[0].pathType
+              value: Prefix
+            - name: ingress.tls[0].secretName
+              value: coin-inventory-pr-{{.number}}-tls
+            - name: ingress.tls[0].hosts[0]
+              value: pr-{{.number}}.preview.coin-inventory.vasary.org
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: coins-inventory-pr-{{.number}}
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        retry:
+          limit: 5
+        syncOptions:
+          - CreateNamespace=true
+          - SkipDryRunOnMissingResource=true

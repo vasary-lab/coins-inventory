@@ -1,0 +1,38 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: coins-inventory
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "10"
+spec:
+  project: coins-inventory
+  source:
+    repoURL: https://github.com/vasary-lab/coins-inventory.git
+    targetRevision: main
+    path: .deployment/chart
+    helm:
+      releaseName: coins-inventory
+      valueFiles:
+        - values-production.yaml
+      parameters:
+        - name: image.tag
+          value: sha-$ARGOCD_APP_REVISION
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: coins-inventory
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      jsonPointers:
+        - /spec/template/metadata/annotations/reloader.stakater.com~1last-reloaded-from
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    retry:
+      limit: 5
+    syncOptions:
+      - RespectIgnoreDifferences=true
+      - CreateNamespace=true
+      - SkipDryRunOnMissingResource=true
