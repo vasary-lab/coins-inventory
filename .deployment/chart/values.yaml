@@ -1,9 +1,9 @@
 replicaCount: 1
 
 image:
-  repository: ghcr.io/vasary-lab/coins-inventory:sha-{container_version}
-  pullPolicy: Always
-  tag: ""
+  repository: ghcr.io/vasary-lab/coins-inventory
+  pullPolicy: IfNotPresent
+  tag: "0.0.0"
 
 imagePullSecrets: []
 nameOverride: "coins-inventory"
@@ -17,6 +17,7 @@ serviceAccount:
 
 podAnnotations: {}
 podLabels: {}
+env: []
 podSecurityContext: {}
 securityContext: {}
 
@@ -25,17 +26,10 @@ service:
   port: 80
 
 ingress:
-  enabled: true
-  className: "nginx"
-  annotations:
-     kubernetes.io/ingress.class: nginx
-     kubernetes.io/tls-acme: "true"
-     nginx.ingress.kubernetes.io/enable-cors: "true"
-  hosts:
-    - host: coins-inventory.cfv3.org
-      paths:
-        - path: /
-          pathType: ImplementationSpecific
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts: []
   tls: []
 
 resources:
@@ -62,18 +56,34 @@ autoscaling:
   targetCPUUtilizationPercentage: 80
   targetMemoryUtilizationPercentage: 80
 
-volumes:
- - name: prod-config
-   secret:
-     secretName: coins-inventory-config
-     optional: false
+volumes: []
 
-volumeMounts:
- - name: prod-config
-   mountPath: "/app/.env.prod"
-   subPath: ".env.prod"
-   readOnly: true
+volumeMounts: []
 
 nodeSelector: {}
 tolerations: []
 affinity: {}
+
+redis:
+  enabled: false
+  nameOverride: ""
+  image:
+    repository: quay.io/opstree/redis
+    tag: v7.4.11
+    pullPolicy: IfNotPresent
+  secret:
+    create: false
+    existingSecret: ""
+    key: REDIS_PASSWORD
+    password: ""
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+  storage:
+    storageClassName: local-path
+    accessModes:
+      - ReadWriteOnce
+    size: 1Gi

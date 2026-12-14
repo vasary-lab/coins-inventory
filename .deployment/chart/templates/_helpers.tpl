@@ -6,6 +6,20 @@ Expand the name of the chart.
 {{- end }}
 
 {{/*
+Create the Redis resource name.
+*/}}
+{{- define "chart.redisName" -}}
+{{- default (printf "%s-redis" (include "chart.fullname" .)) .Values.redis.nameOverride | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{/*
+Return the Secret used by Redis.
+*/}}
+{{- define "chart.redisSecretName" -}}
+{{- default (printf "%s-redis" (include "chart.fullname" .)) .Values.redis.secret.existingSecret }}
+{{- end }}
+
+{{/*
 Create a default fully qualified app name.
 We truncate at 63 chars because some Kubernetes name fields are limited to this (by the DNS naming spec).
 If release name contains chart name it will be used as a full name.

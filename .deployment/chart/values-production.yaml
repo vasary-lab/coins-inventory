@@ -1,0 +1,52 @@
+replicaCount: 1
+
+image:
+  pullPolicy: IfNotPresent
+
+podAnnotations:
+  secret.reloader.stakater.com/reload: coins-inventory-config
+
+volumes:
+  - name: prod-config
+    secret:
+      secretName: coins-inventory-config
+      optional: false
+
+volumeMounts:
+  - name: prod-config
+    mountPath: /app/.env.prod
+    subPath: .env.prod
+    readOnly: true
+
+ingress:
+  enabled: true
+  className: traefik
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    geron.io/dns-scope: internal
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+  hosts:
+    - host: coins-inventory.vasary.org
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: coins-inventory-vasary-tls
+      hosts:
+        - coins-inventory.vasary.org
+
+autoscaling:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
+
+redis:
+  enabled: true
+  nameOverride: coins-inventory-redis
+  secret:
+    existingSecret: coins-inventory-config
