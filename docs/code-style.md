@@ -7,7 +7,7 @@ image) and does not install dependencies or rewrite code.
 | Step | Target | Config | Purpose |
 |---|---|---|---|
 | Stylesheet | `make tailwind` | `assets/styles/app.css` | Builds the Tailwind stylesheet the pages and their tests need |
-| Code style | `make cs` | `qa/phpcs.xml.dist` | The reference ruleset: PSR-12, Slevomat, Generic/Squiz and five `Kruu` sniffs; includes `qa/` itself |
+| Code style | `make cs` | `qa/phpcs.xml.dist` | PSR-12, Slevomat, Generic/Squiz and five `CoinInventory` sniffs; includes `qa/` itself |
 | Module coupling | `make deptrac` | `qa/deptrac.yaml` | Dependencies between the current layers |
 | Layers | `make arch` | `qa/phparkitect.php` | Inner layers free of framework, Redis and HTTP client types |
 | Container | `make test-cache` | — | Rebuilds the test container that PHPStan and PHPUnit use |
@@ -76,7 +76,7 @@ PHPUnit methods use `#[Test]` without a `test` prefix, and `#[DataProvider('case
 
 ## Custom sniffs and editing
 
-The five reference sniffs retain the `Kruu` standard name in `qa/PhpCs/Kruu` and match the reference sources:
+The five project sniffs use the `CoinInventory` standard name in `qa/PhpCs/CoinInventory`:
 `Commenting.MultiLineDocComment`, `Formatting.MethodChainSplit`, `Functions.RequireNamedArguments`,
 `Namespaces.FullyQualifiedGlobalClasses`, `Testing.TestAttributes`.
 Tests in `tests/Qa` verify detection and auto-fixing. Run them with `make test tests/Qa`.

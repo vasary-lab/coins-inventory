@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Kruu\Sniffs\Formatting;
+namespace CoinInventory\Sniffs\Formatting;
 
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;

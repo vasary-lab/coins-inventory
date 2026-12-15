@@ -4,8 +4,8 @@ Investment coin inventory service: HTTP API, MCP tools, Redis storage and XAUS m
 Symfony 8.2, FrankenPHP (PHP 8.5 in the current Docker image), PHPUnit 13.
 PHP and Composer commands run inside containers; the host needs Make and Docker Compose.
 
-The infrastructure, engineering rules and module layout follow `kruu-monolith-concept`: modules Inventory and
-Market in `src/Modules`, see [architecture](docs/architecture.md) and [project structure](docs/project-structure.md).
+The infrastructure, engineering rules and module layout are documented locally. Modules Inventory and Market live in
+`src/Modules`; see [architecture](docs/architecture.md) and [project structure](docs/project-structure.md).
 
 ## Local development
 

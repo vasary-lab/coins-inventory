@@ -1,6 +1,6 @@
 # Architecture
 
-A modular monolith after `kruu-monolith-concept`: business modules under `src/Modules`, a tiny `src/Shared`, and
+A modular monolith with business modules under `src/Modules`, a tiny `src/Shared`, and
 `src/Presentation` as the application shell. Storage is Redis through Predis; there is no messaging.
 
 | Module | Owns | Article |

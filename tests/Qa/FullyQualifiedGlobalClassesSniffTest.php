@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\Test;
 
 final class FullyQualifiedGlobalClassesSniffTest extends SniffTestCase
 {
-    private const string SNIFF = 'Kruu.Namespaces.FullyQualifiedGlobalClasses';
+    private const string SNIFF = 'CoinInventory.Namespaces.FullyQualifiedGlobalClasses';
 
     /**
      * @return iterable<string, array{string, list<int>}> code => lines with an error

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Code style: PSR-12 + ready-made Slevomat/Generic/Squiz sniffs + five project sniffs (qa/PhpCs/Kruu).
+<!-- Code style: PSR-12 + ready-made Slevomat/Generic/Squiz sniffs + five project sniffs (qa/PhpCs/CoinInventory).
      Policy: a rule is written as a custom sniff only when no ready-made sniff expresses it.
      File paths are relative to this file. Check: make cs. Auto-fix: make cs-fix.
      Local override: qa/phpcs.xml (git-ignored). Human-readable version: docs/code-style.md. -->
@@ -23,9 +23,9 @@
         <exclude name="PSR12.Classes.ClassInstantiation"/>
     </rule>
 
-    <!-- Project sniffs (qa/PhpCs/Kruu): MethodChainSplit, RequireNamedArguments, FullyQualifiedGlobalClasses,
+    <!-- Project sniffs (qa/PhpCs/CoinInventory): MethodChainSplit, RequireNamedArguments, FullyQualifiedGlobalClasses,
          TestAttributes, MultiLineDocComment. Configured below where needed. -->
-    <rule ref="./PhpCs/Kruu"/>
+    <rule ref="./PhpCs/CoinInventory"/>
 
     <rule ref="Generic.Files.LineLength">
         <properties>
@@ -69,7 +69,7 @@
         </properties>
     </rule>
 
-    <!-- The global namespace is always written out: \DateTimeImmutable (Kruu sniff), \sprintf(), \PHP_EOL.
+    <!-- The global namespace is always written out: \DateTimeImmutable (CoinInventory sniff), \sprintf(), \PHP_EOL.
          One rule for the whole global namespace, so no reader has to check the import list. -->
     <rule ref="SlevomatCodingStandard.Namespaces.FullyQualifiedGlobalFunctions"/>
     <rule ref="SlevomatCodingStandard.Namespaces.FullyQualifiedGlobalConstants"/>
@@ -294,7 +294,7 @@
          /** @var list<string> */ return $client->keys(…);
          Rewriting it as a named variable only trades the error for Variables.UselessVariable. PHPStan
          validates these annotations anyway. -->
-    <!-- A declaration's doc comment is multi-line (Kruu.Commenting.MultiLineDocComment), so
+    <!-- A declaration's doc comment is multi-line (CoinInventory.Commenting.MultiLineDocComment), so
          Commenting.RequireOneLineDocComment — which collapses it again — is deliberately NOT used.
          No ready-made sniff states the rule for methods; this one does it for properties. -->
     <rule ref="SlevomatCodingStandard.Commenting.DisallowOneLinePropertyDocComment"/>
@@ -331,7 +331,7 @@
     <!-- ── Project sniffs: configuration ──────────────────────────────────────────────────────────────── -->
 
     <!-- Calls with 2+ arguments name every argument (custom sniff; PHP built-in functions are exempt). -->
-    <rule ref="Kruu.Functions.RequireNamedArguments">
+    <rule ref="CoinInventory.Functions.RequireNamedArguments">
         <properties>
             <property name="ignoredCalls" type="array">
                 <!-- PHPUnit: @no-named-arguments -->

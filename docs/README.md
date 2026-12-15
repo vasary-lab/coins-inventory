@@ -13,5 +13,4 @@
 | [Plan](plan.md) | Current work items, closed one by one |
 | [Changelog](CHANGELOG.md) | Release history |
 
-These rules adapt `kruu-monolith-concept` to this repository. Reference-only services and features are not
-assumed to exist here. Update an article whenever a change makes it inaccurate.
+These rules describe this repository. Update an article whenever a change makes it inaccurate.

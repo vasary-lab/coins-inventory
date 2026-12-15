@@ -1,6 +1,6 @@
 # Migration from the reference project
 
-Reference: `kruu-monolith-concept`. This is a staged migration: infrastructure and engineering rules first,
+This is a staged migration from the earlier service: infrastructure and engineering rules first,
 application source and module extraction afterwards.
 
 ## Infrastructure stage
