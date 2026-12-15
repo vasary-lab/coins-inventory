@@ -4,6 +4,15 @@
 All notable changes to this project will be documented in this file.
 <!--- END HEADER -->
 
+## 1.3.1 (2026-12-15)
+
+### Chores
+
+* Update deployment manifests (8320065)
+
+
+---
+
 ## 1.3.0 (2026-12-15)
 
 ### Features
