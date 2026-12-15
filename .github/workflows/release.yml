@@ -1,0 +1,79 @@
+name: Release
+
+# Opens a pull request "chore(release): X.Y.Z" with the changelog for what has been merged since the last tag.
+# Merging it (squash, keeping the title) makes tag-release.yml tag main and create the GitHub Release; the tag then
+# triggers publish.yml, which builds the image.
+#
+# RELEASE_TOKEN is a personal access token (contents and pull requests: write) kept as a repository secret. The built-in
+# GITHUB_TOKEN would not do: what it pushes does not start other workflows, so the tag would not build the image.
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 'Raise the version bump derived from the commits (auto keeps it)'
+        type: choice
+        options: [auto, patch, minor, major]
+        default: auto
+      dry_run:
+        description: 'Only show the version and the notes, open nothing'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main with its tags
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          token: ${{ secrets.RELEASE_TOKEN }}
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+
+      - name: Work out the release
+        id: release
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          args=(--ci --notes-file="$RUNNER_TEMP/notes.md")
+          if [ "$BUMP" != "auto" ]; then args+=(--bump="$BUMP"); fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            php bin/release.php --dry-run "${args[@]}" | tee "$RUNNER_TEMP/dry-run.txt"
+            { echo '### Release (dry run)'; echo '```'; cat "$RUNNER_TEMP/dry-run.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          else
+            php bin/release.php "${args[@]}"
+          fi
+
+      - name: Open the release pull request
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          branch="release/$VERSION"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add docs/CHANGELOG.md
+          git commit -m "chore(release): $VERSION"
+          git push origin "$branch"
+          gh pr create \
+            --base main \
+            --head "$branch" \
+            --title "chore(release): $VERSION" \
+            --body-file "$RUNNER_TEMP/notes.md"

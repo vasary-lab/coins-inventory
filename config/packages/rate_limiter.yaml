@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../schema.json
+framework:
+    rate_limiter:
+        # Requests to xaus.com. It allows 120 a minute for an address; this keeps to half of that, in a bucket of 60 that
+        # refills at 60 a minute. The bucket is in Redis (the application's own client), shared by every pod and the schedule.
+        xaus:
+            policy: token_bucket
+            limit: 60
+            rate: { interval: '1 minute', amount: 60 }
+            lock_factory: null
+            cache_pool: market.rate_limit_pool

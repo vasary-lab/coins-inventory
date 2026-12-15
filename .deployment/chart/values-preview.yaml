@@ -16,6 +16,18 @@ env:
     value: default
   - name: DB_PASSWORD
     value: coins-inventory-preview
+  # Sign-in and the API. The values below are placeholders: put the real Authentik application and a long random key
+  # here (preview values are plain text, so use a preview-only application and key, never the production ones).
+  - name: OIDC_ISSUER
+    value: https://auth.example.com/application/o/coins-inventory-preview/
+  - name: OIDC_CLIENT_ID
+    value: change-me
+  - name: OIDC_CLIENT_SECRET
+    value: change-me
+  - name: OIDC_ALLOWED_GROUP
+    value: coins-inventory
+  - name: API_KEY
+    value: change-me-to-a-long-random-string
 
 ingress:
   enabled: true

@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+/* Twig lives in two places: the global layout and every module's own Presentation. */
+@source "../../templates";
+@source "../../src/Modules";
+
+@theme {
+    --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --color-gold-50: #fbf8ef;
+    --color-gold-100: #f4ecd2;
+    --color-gold-200: #e9d6a1;
+    --color-gold-300: #dcbb69;
+    --color-gold-400: #d1a443;
+    --color-gold-500: #c08a2e;
+    --color-gold-600: #a46c25;
+    --color-gold-700: #845121;
+    --color-gold-800: #6d4221;
+    --color-gold-900: #5d381f;
+}
+
+@layer base {
+    /* Tailwind's preflight leaves buttons with the arrow cursor. */
+    button:not(:disabled),
+    [role="button"]:not(:disabled),
+    summary {
+        cursor: pointer;
+    }
+}

@@ -1,0 +1,95 @@
+# Deployment
+
+## Images
+
+```bash
+make image IMAGE=ghcr.io/vasary-lab/coins-inventory TAG=<tag>
+make image-check IMAGE=ghcr.io/vasary-lab/coins-inventory TAG=<tag>
+make push IMAGE=ghcr.io/vasary-lab/coins-inventory TAG=<tag>
+```
+
+All builds use `.docker/Dockerfile`, target `production`. PHP 8.5.13, FrankenPHP 1.14.1, Composer 2.11.3
+and development Xdebug 3.5.3 are pinned. The development target includes Composer and
+Xdebug; the vendor stage installs locked production dependencies; app-build uses a COPY allowlist, warms the
+prod cache and compiles the assets — `tailwind:build --minify` (downloads the Tailwind binary, so the build needs
+network access), `importmap:install`, `asset-map:compile` into `public/assets` — then deletes `var/tailwind`;
+production runs as non-root with dev tools excluded. Common and environment-specific
+PHP settings live in `.docker/php/`. Caddy state directories and `var/` are writable; application code is not.
+
+`.docker/Dockerfile.dockerignore` and the matching root `.dockerignore` exclude local env files, secrets,
+Git/IDE state, tests, QA, docs, deployment tooling, `bin/release.php`, `assets/vendor` and `public/assets` from the
+build context. Symfony's empty `.env` stub
+is created inside the image. No Messenger worker image is needed until messaging is implemented.
+
+Production requires `APP_SECRET`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and for sign-in and the API
+`OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_ALLOWED_GROUP`, `API_KEY` (see
+[identity](modules/identity.md#configuration)). `TRUSTED_PROXIES` is optional. In production they are in the
+`coins-inventory-config` secret (`.env.prod`); preview lists them in `env` of `.deployment/chart/values-preview.yaml` as
+placeholders (`change-me`) to replace with a preview-only Authentik application and key. Without them the container
+starts but nobody can sign in and every API call is refused.
+`APP_ENV=prod`, `APP_DEBUG=0` and HTTP serving on port 80 are image defaults.
+Logs go to stderr (Symfony JSON logging); health probes use `/api/maintenance/health`.
+Podman defaults to OCI output and warns that Docker HEALTHCHECK metadata is omitted. Docker-built
+images retain it; the existing Kubernetes HTTP probes are independent of image HEALTHCHECK metadata.
+
+## Quote recorder
+
+`.deployment/chart/templates/cronjob-quotes.yaml` is a CronJob that runs `php bin/console market:record-quote` from the
+application image with the application's `env`, `volumes` and `volumeMounts` (so, in production, the same
+`.env.prod` secret). It is off by default (`quoteRecorder.enabled`), on in `values-production.yaml`, hourly
+(`quoteRecorder.schedule`), `concurrencyPolicy: Forbid`, one retry. Its pods are labelled
+`app.kubernetes.io/name: <chart>-quotes`, which neither the Service nor the Deployment selects, so they get no traffic.
+It needs only the Redis settings and outbound access to xaus.com. Preview does not enable it. See
+[market](modules/market.md#recording-prices-on-a-schedule).
+
+## Existing delivery
+
+- `.github/workflows/qa.yml` runs `make init` then `make qa` on PRs and pushes to main.
+- `publish.yml` builds production images on main/tags; `preview.yml` builds images for same-repository PRs.
+  Both use the same `.docker/Dockerfile` production target as local builds.
+  The preview ApplicationSet polls open PRs every 60 seconds and follows the latest head commit.
+  Each PR uses `https://pr-<number>-preview-coin-inventory.vasary.org` for its ingress host and TLS certificate.
+- `static.yml` publishes the Helm chart repository and existing `docs/index.html` / changelog on tags.
+- `.deployment/chart/` contains the existing Helm chart and preview/production values.
+- `.deployment/argocd/` contains the production/preview ArgoCD resources; `.deployment/secrets/` contains SOPS files.
+
+The QA workflow reports the gate but does not change repository branch-protection settings. Configure QA as
+a required merge check in the hosting service. Existing image publishing remains independent of QA workflow
+completion; deploying or changing that policy is a separate action.
+
+Current production Helm values mount the externally managed `coins-inventory-config` Secret as `.env.prod`.
+This compatibility mechanism remains in place. The reference's target is platform-injected environment
+variables; converting the Secret/chart is separate work and must preserve the running deployment.
+No cluster resources are applied and no image is pushed by an ordinary `make qa` or `make image`.
+
+The production Secret is stored at `.deployment/secrets/coins-inventory.sops.yaml`. Its encrypted `.env.prod`
+contains the Authentik issuer (`https://auth.vasary.org/application/o/coin-inventory/`), client ID
+`coin-inventory`, allowed group `coin-inventory-users`, the client secret matching Authentik's
+`COIN_INVENTORY_OAUTH_CLIENT_SECRET`, and an API key. The Authentik provider must register the exact redirect URI
+`https://coin-inventory.vasary.org/login/callback`; the site root is only the application's launch URL.
+When rotating the client secret, update both SOPS files together. The encrypted Secret must be applied to the
+cluster before the production pods can use the new values; the Helm chart references an existing Secret.
+
+## Releases
+
+A release is made from GitHub and goes through a pull request; nothing lands on `main` unreviewed.
+
+1. **Run "Release"** (`.github/workflows/release.yml`, Actions → Release → Run workflow, on `main`). `bump` can only raise
+   the version that `bin/release.php` derives from the Conventional Commits since the last tag (`feat` → minor, `!` or
+   `BREAKING CHANGE` → major, else patch). With `dry_run` (the default) it only prints the version and the notes in the
+   run summary.
+2. Without `dry_run` it runs `php bin/release.php --ci` (changelog only: no commit, no tag), pushes `release/X.Y.Z` and
+   opens the pull request **`chore(release): X.Y.Z`** whose body is the notes of the version.
+3. **Merge it as a squash with the title kept.** `.github/workflows/tag-release.yml` sees the `chore(release): ` commit
+   on `main`, tags it `X.Y.Z` and creates the GitHub Release from the matching section of `docs/CHANGELOG.md`.
+4. The tag starts `publish.yml`, which builds and pushes the image `X.Y.Z` to ghcr. Rolling it out (the image tag in
+   the production values, ArgoCD) stays a separate, deliberate step.
+
+`RELEASE_TOKEN` must exist as a repository secret: a personal access token with write access to contents and pull
+requests. The built-in `GITHUB_TOKEN` is not enough, because a tag it pushes starts no other workflow. Only commits
+whose subject is a Conventional Commit reach the changelog; others are skipped.
+
+To see what the next release would be, run the workflow with `dry_run`. The development image has no Git, so
+`make composer c="code:release"` does not work there; the script is plain PHP and needs only Git and a clean tree on a
+host that has both. Without `--ci` it makes the commit and the tag itself; do that only on purpose.
+The infrastructure migration does not create commits, tags, releases or deployments.

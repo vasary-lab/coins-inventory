@@ -1,0 +1,109 @@
+# yaml-language-server: $schema=../../../../../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+
+# Which providers serve which metal, for the price today and for its history. A provider is a class implementing
+# SpotPriceProvider or PriceHistoryProvider (it is tagged automatically below) with a name(). A metal takes one name
+# (`gold: xaus`) or a list in the order to ask them (`gold: [xaus, other]`): the next is asked only when the one before
+# cannot answer, and the answer says who gave it. A metal left out of `history_providers` has no history.
+parameters:
+    market.spot_providers:
+        gold: xaus
+        silver: xaus
+        platinum: xaus
+    market.history_providers:
+        gold: xaus
+        silver: xaus
+        platinum: xaus
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    _instanceof:
+        App\Modules\Market\Domain\Provider\SpotPriceProvider:
+            tags: ['market.spot_provider']
+        App\Modules\Market\Domain\Provider\PriceHistoryProvider:
+            tags: ['market.history_provider']
+
+    App\Modules\Market\:
+        resource: '../../'
+        exclude:
+            - '../../Contracts/'
+            - '../../Domain/'
+            - '../../Infrastructure/Xaus/XausAnswer.php'
+            - '../../Infrastructure/Xaus/XausRateLimited.php'
+            - '../../Infrastructure/Xaus/XausUnavailable.php'
+
+    App\Modules\Market\Contracts\Query\MetalPrices: '@App\Modules\Market\Application\Query\SpotPriceBoard'
+
+    App\Modules\Market\Domain\Repository\SpotPriceSource: '@App\Modules\Market\Application\SpotPrices'
+
+    App\Modules\Market\Application\SpotPrices:
+        arguments:
+            $providers: !tagged_iterator market.spot_provider
+            $assignment: '%market.spot_providers%'
+
+    App\Modules\Market\Application\PriceHistories:
+        arguments:
+            $providers: !tagged_iterator market.history_provider
+            $assignment: '%market.history_providers%'
+
+    App\Modules\Market\Contracts\Query\MarketQuotes: '@App\Modules\Market\Application\Query\QuoteBoard'
+
+    App\Modules\Market\Contracts\Query\PriceHistory: '@App\Modules\Market\Application\Query\PriceChart'
+
+    App\Modules\Market\Domain\Repository\PriceHistorySource: '@App\Modules\Market\Application\PriceHistories'
+
+    App\Modules\Market\Domain\Repository\QuoteHistory: '@App\Modules\Market\Infrastructure\Persistence\Redis\RedisQuoteHistory'
+
+    App\Modules\Market\Infrastructure\Xaus\XausClient:
+        arguments:
+            $client: '@market.xaus.client'
+
+    # Answers are cached on disk for an hour: the spot price is read once per coin and request.
+    market.xaus.client:
+        class: GuzzleHttp\Client
+        arguments:
+            $config:
+                base_uri: 'https://xaus.com/api/v1/'
+                timeout: 10
+                handler: '@market.xaus.handler'
+
+    # What is pushed last is closest to the network: the cache is pushed first and the limiter after it, so a request meets
+    # the cache, and only one that misses it reaches the limiter and then the network.
+    market.xaus.handler:
+        class: GuzzleHttp\HandlerStack
+        factory: ['GuzzleHttp\HandlerStack', 'create']
+        calls:
+            - method: push
+              arguments: ['@market.xaus.cache']
+            - method: push
+              arguments: ['@App\Modules\Market\Infrastructure\Xaus\XausRateLimit']
+
+    # Where the token bucket keeps its state: Redis, through the application's client, so that it is shared.
+    market.rate_limit_pool:
+        class: Symfony\Component\Cache\Adapter\RedisAdapter
+        arguments: ['@Predis\ClientInterface', 'rate_limit']
+
+    App\Modules\Market\Infrastructure\Xaus\XausRateLimit:
+        arguments:
+            $limiter: '@limiter.xaus'
+
+    market.xaus.cache:
+        class: Kevinrob\GuzzleCache\CacheMiddleware
+        arguments: ['@market.xaus.cache_strategy']
+
+    market.xaus.cache_strategy:
+        class: Kevinrob\GuzzleCache\Strategy\GreedyCacheStrategy
+        arguments:
+            $cache: '@market.xaus.cache_storage'
+            $defaultTtl: 3600
+
+    market.xaus.cache_storage:
+        class: Kevinrob\GuzzleCache\Storage\FlysystemStorage
+        arguments: ['@market.xaus.cache_filesystem']
+
+    market.xaus.cache_filesystem:
+        class: League\Flysystem\Local\LocalFilesystemAdapter
+        arguments:
+            $location: '%kernel.cache_dir%/xaus'

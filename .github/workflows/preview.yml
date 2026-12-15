@@ -18,7 +18,10 @@ env:
 
 jobs:
   docker:
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    # Not for release pull requests (branch release/X.Y.Z, made by release.yml): they change only the changelog.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
+      && !startsWith(github.head_ref, 'release/')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout pull request
@@ -41,7 +44,8 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           platforms: linux/amd64,linux/arm64
-          file: docker/image/php/Dockerfile.prod
+          file: .docker/Dockerfile
+          target: production
           context: .
           push: true
           tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:pr-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}

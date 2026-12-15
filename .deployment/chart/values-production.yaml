@@ -38,6 +38,9 @@ ingress:
 autoscaling:
   enabled: false
 
+quoteRecorder:
+  enabled: true
+
 resources:
   requests:
     cpu: 100m

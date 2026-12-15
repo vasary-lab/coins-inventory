@@ -1,38 +1,40 @@
+# Tests share the development Redis server and use logical database 1; development uses database 0.
+# They clean up with FLUSHDB, which empties only the selected database. FLUSHALL would empty database 0 too:
+# tests/Architecture/RedisIsolationTest keeps it out of the suite.
+parameters:
+    redis.config.connection:
+        scheme: 'tcp'
+        host: '%env(DB_HOST)%'
+        port: '%env(DB_PORT)%'
+        password: '%env(DB_PASSWORD)%'
+        username: '%env(DB_USER)%'
+        database: 1
+
 services:
     _defaults:
         autowire: true
         autoconfigure: true
-
-    Infrastructure\Persistence\Redis\Repository\CoinRepository:
         public: true
 
-    Infrastructure\Test\Fixture\CoinFixture:
-        public: true
+    # Tests never reach xaus.com: the client answers from XausStub (gold at 20.00 per gram unless a test says otherwise).
+    App\Tests\Modules\Market\Fixture\XausStub: ~
 
-    Application\UseCase\Coin\Find\FindAllCoinsUseCase:
-        public: true
-
-    Application\UseCase\Coin\Place\PlaceCoinUseCase:
-        public: true
-
-    Domain\Coin\Factory\CoinFactory:
-        public: true
-
-    guzzle.xaus.client:
+    market.xaus.client:
         class: GuzzleHttp\Client
         arguments:
             $config:
-                handler: '@test.guzzle.handler'
+                base_uri: 'https://xaus.test/api/v1/'
+                handler: '@test.market.xaus.handler'
 
-    test.handler.mock:
-        class: GuzzleHttp\Handler\MockHandler
-
-    test.handler:
-        class: Infrastructure\XAUS\Test\Mock\Handler
-        arguments:
-            $handler: '@test.handler.mock'
-
-    test.guzzle.handler:
+    test.market.xaus.handler:
         class: GuzzleHttp\HandlerStack
-        factory: [ 'GuzzleHttp\HandlerStack', 'create' ]
-        arguments: [ '@test.handler' ]
+        factory: ['GuzzleHttp\HandlerStack', 'create']
+        arguments: ['@App\Tests\Modules\Market\Fixture\XausStub']
+
+
+    # Tests never reach Authentik: the identity HTTP client answers from FakeAuthentik.
+    App\Tests\Modules\Identity\Fixture\FakeAuthentik: ~
+
+    identity.http_client:
+        class: Symfony\Component\HttpClient\MockHttpClient
+        arguments: ['@App\Tests\Modules\Identity\Fixture\FakeAuthentik']

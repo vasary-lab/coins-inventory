@@ -1,0 +1,60 @@
+# The build context is the project root. BuildKit applies this file because it sits
+# next to .docker/Dockerfile and is named <Dockerfile name>.dockerignore.
+#
+# The main protection against junk is the COPY allowlist in the Dockerfile. This file additionally
+# shrinks the context (faster builds) and guarantees that secrets never reach BuildKit.
+
+# Secrets and local settings — never
+.env
+.env.*
+**/*.pem
+**/*.key
+
+# VCS and IDE
+.git
+.gitignore
+.gitattributes
+.idea
+.vscode
+.claude
+*.swp
+
+# Installed/generated inside the build
+vendor
+var
+node_modules
+public/bundles
+public/assets
+assets/vendor
+public/build
+
+# Not needed at runtime
+tests
+qa
+phpunit.xml*
+.phpunit*
+phpstan*
+psalm*
+.php-cs-fixer*
+rector.php
+docs
+*.md
+Makefile
+
+# From .docker only Caddyfile and php/*.ini go into the image
+.docker/compose*.yaml
+.docker/.env*
+.docker/Dockerfile*
+
+# Local automation, deployment files and release tooling are not runtime inputs.
+.agents
+.codex
+.aws
+.github
+.deployment
+deploy
+scripts
+bin/release.php
+captainhook.json
+.changelog
+.editorconfig

@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../../../../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\Modules\Inventory\:
+        resource: '../../'
+        exclude:
+            - '../../Application/Command/'
+            - '../../Application/CoinNotFound.php'
+            - '../../Application/DailyPrice.php'
+            - '../../Application/DailyPrices.php'
+            - '../../Application/SourcedPrice.php'
+            - '../../Application/ChartPeriod.php'
+            - '../../Application/Port/'
+            - '../../Contracts/'
+            - '../../Domain/'
+            - '../../Presentation/Input/'
+
+    App\Modules\Inventory\Domain\Repository\CoinRepository:
+        '@App\Modules\Inventory\Infrastructure\Persistence\Redis\RedisCoinRepository'
+
+    App\Modules\Inventory\Contracts\Query\InventoryQueries:
+        '@App\Modules\Inventory\Application\Query\InventoryBoard'
+
+    App\Modules\Inventory\Application\Port\MetalPrices:
+        '@App\Modules\Inventory\Infrastructure\Acl\MarketMetalPrices'
+
+    App\Modules\Inventory\Application\Port\MetalPriceHistory:
+        '@App\Modules\Inventory\Infrastructure\Acl\MarketMetalPriceHistory'
+
+    App\Modules\Inventory\Application\Port\PlacementLog:
+        '@App\Modules\Inventory\Infrastructure\Persistence\Redis\RedisPlacementLog'
+
+    App\Modules\Inventory\Application\Port\Mutex:
+        '@App\Modules\Inventory\Infrastructure\Lock\SymfonyMutex'
+
+    inventory.lock.store:
+        class: Symfony\Component\Lock\Store\RedisStore
+        arguments: ['@Predis\ClientInterface']
+
+    inventory.lock.factory:
+        class: Symfony\Component\Lock\LockFactory
+        arguments: ['@inventory.lock.store']
+
+    App\Modules\Inventory\Infrastructure\Lock\SymfonyMutex:
+        arguments:
+            $locks: '@inventory.lock.factory'

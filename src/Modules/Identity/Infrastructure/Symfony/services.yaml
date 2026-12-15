@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../../../../../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\Modules\Identity\:
+        resource: '../../'
+        exclude:
+            - '../../Application/Port/'
+            - '../../Application/SignInAttempt.php'
+            - '../../Application/SignInFailed.php'
+            - '../../Domain/'
+            - '../../Infrastructure/Security/IdentityUser.php'
+            - '../../Infrastructure/Security/ApiClient.php'
+            - '../../Presentation/templates/'
+
+    App\Modules\Identity\Application\Port\IdentityProvider: '@App\Modules\Identity\Infrastructure\Oidc\OidcProvider'
+
+    App\Modules\Identity\Application\Admission:
+        arguments:
+            $group: '%env(OIDC_ALLOWED_GROUP)%'
+
+    App\Modules\Identity\Infrastructure\Oidc\OidcProvider:
+        arguments:
+            $http: '@identity.http_client'
+            $issuer: '%env(OIDC_ISSUER)%'
+            $clientId: '%env(OIDC_CLIENT_ID)%'
+            $clientSecret: '%env(OIDC_CLIENT_SECRET)%'
+
+    # Its own name, so the test container can put a fake Authentik behind it.
+    identity.http_client: '@http_client'
+
+    App\Modules\Identity\Infrastructure\Security\ApiKeyAuthenticator:
+        arguments:
+            $apiKey: '%env(API_KEY)%'

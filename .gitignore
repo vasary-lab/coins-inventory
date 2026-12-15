@@ -1,6 +1,7 @@
 /.env.local
 /.env.local.php
 /.env.*.local
+/.env.infrastructure.local
 /.env.prod
 /config/secrets/prod/prod.decrypt.private.php
 /public/bundles/
@@ -8,9 +9,17 @@
 /vendor/
 .phpunit.result.cache
 /.phpcs-cache
+/qa/phpcs.xml
+/qa/phpstan.neon
+/tests/phpunit.xml
 /.idea
 /behat.yml
 src/Infrastructure/Protobuf/Messages
 src/Infrastructure/Protobuf/Meta
 tests/.phpunit.cache
 .token.txt
+
+###> symfony/asset-mapper ###
+/public/assets/
+/assets/vendor/
+###< symfony/asset-mapper ###

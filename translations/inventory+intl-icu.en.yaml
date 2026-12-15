@@ -1,0 +1,121 @@
+nav:
+    coins: Coins
+coins:
+    title: Coins
+    count: '{count, plural, =0 {No coins yet} one {# coin} other {# coins}}'
+    empty: The collection is empty. Add the first coin.
+    add: Add a coin
+    actions: Actions
+    edit: Edit
+    delete: Delete
+    shown: '{shown} of {total}'
+    of_alloy: 'weighs {weight} g · purity {purity} %'
+    total: Total
+    range: 'Coins {from}–{to} of {total}'
+    total_shown: Total of those shown
+    confirm_delete: 'Remove “{name}” from the collection?'
+field:
+    name: Name
+    description: Description
+    metal: Metal
+    country: Country
+    year: Year
+    nominal: Nominal
+    weight: Weight
+    purity: Purity
+    pure_metal: Pure metal
+    purchase_date: Purchased
+    purchase_price: Purchase price
+    currency: Currency
+    market_value: Value of the metal
+metal:
+    gold: Gold
+    silver: Silver
+    platinum: Platinum
+country:
+    usa: USA
+    canada: Canada
+    unitedKingdom: United Kingdom
+    australia: Australia
+    southAfrica: South Africa
+unit:
+    gram: g
+form:
+    new_title: New coin
+    edit_title: Edit coin
+    back: Back to the collection
+    choose: Choose…
+    cancel: Cancel
+    create: Add
+    save: Save
+    section:
+        coin: Coin
+        metal: Metal
+        purchase: Purchase
+    error:
+        stale: The form is stale. Reload the page and try again.
+        conflict: The coin was changed elsewhere while you were editing. Nothing was overwritten — reload the page.
+        integer: Enter a whole number.
+        number: Enter a number, e.g. 31.1035.
+        price: Enter an amount, e.g. 2765.00.
+flash:
+    placed: The coin was added.
+    updated: The changes were saved.
+    removed: The coin was removed.
+    already_removed: This coin is no longer in the collection.
+    changed_meanwhile: The coin was changed while the page was open. It was not removed — check it and try again.
+widget:
+    label: Collection summary
+    holding: '{metal} in the collection'
+    gram: 'Price of a gram: {metal}'
+    pure_badge: pure metal
+    pure_hint: The coins' weight allowing for their purity
+    pure_note: 'Pure metal is the weight of a coin allowing for its purity: 31.1 g at 91.67 % purity is 28.51 g. Prices and sums are worked out from it, not from the weight of the coin itself.'
+    in_coins: '{count, plural, one {in # coin} other {in # coins}}'
+    worth_now: Worth now
+    paid: Paid
+    today: Market price today
+    source_hint: Where the price comes from
+    bought_at: Bought at on average
+    difference: Difference
+    no_quote: No quote — the price service did not answer.
+chart:
+    title: 'Price of a gram over time: {metal}'
+    price: Price of a gram
+    source: 'Source: {source}'
+    bought: Bought at on average
+    period: Chart period
+    period_1m: 1 mo
+    period_3m: 3 mo
+    period_6m: 6 mo
+    period_1y: 1 yr
+    period_5y: 5 yr
+    over:
+        1m: over a month
+        3m: over 3 months
+        6m: over 6 months
+        1y: over a year
+        5y: over 5 years
+    unavailable: 'No price history: {metal} in {currency} is not available yet (history exists in dollars and euros).'
+filter:
+    label: Coin filter
+    purchase_date: Purchase date
+    purchase_price: Purchase price
+    from: from
+    to: to
+    any: Any
+    apply: Apply
+    reset: Reset
+    nothing: No coin matches the filter.
+    hint: The price is in the currency of the purchase, as an amount like 2765.50. Dates are the day of purchase.
+    field:
+        purchased_from: Purchase date, from
+        purchased_to: Purchase date, to
+        price_from: Purchase price, from
+        price_to: Purchase price, to
+        nominal: Nominal
+    error:
+        date: enter a date as year-month-day
+        price: enter an amount, e.g. 2765.50
+        nominal: enter a whole number
+        range: the start is after the end, the range was not applied

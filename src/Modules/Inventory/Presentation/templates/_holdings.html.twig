@@ -1,0 +1,145 @@
+{% trans_default_domain 'inventory' %}
+
+{# Two widgets per metal and purchase currency. "Pure metal" is the weight of the coins times their purity. #}
+{% macro change(percent) %}
+    <span class="inline-flex items-center gap-1 text-sm font-medium {{ percent >= 0 ? 'text-emerald-600' : 'text-rose-600' }}">
+        <svg class="h-3.5 w-3.5 {{ percent >= 0 ? '' : 'rotate-180' }}" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M10 17a.75.75 0 0 1-.75-.75V5.612L5.29 9.77a.75.75 0 0 1-1.08-1.04l5.25-5.5a.75.75 0 0 1 1.08 0l5.25 5.5a.75.75 0 1 1-1.08 1.04l-3.96-4.158V16.25A.75.75 0 0 1 10 17Z" clip-rule="evenodd"/>
+        </svg>
+        {{ (percent|abs / 100)|format_percent_number({max_fraction_digit: 1, min_fraction_digit: 1}) }}
+    </span>
+{% endmacro %}
+{% import _self as widget %}
+
+<section class="mt-8 space-y-4" aria-label="{{ 'widget.label'|trans }}">
+    {% for holding in holdings %}
+        {% set currency = holding.currency %}
+        {% set valueChange = holding.purchaseValue > 0 ? (holding.marketValue - holding.purchaseValue) / holding.purchaseValue * 100 : 0 %}
+        {% set pricePerGram = holding.currentPricePerGram %}
+        {% set grams = 'unit.gram'|trans %}
+        <div class="grid gap-4 sm:grid-cols-2">
+            <article class="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                    <h2 class="text-sm font-medium text-stone-500">
+                        {{ 'widget.holding'|trans({'metal': ('metal.' ~ holding.metal)|trans}) }}
+                    </h2>
+                    <span class="rounded-full bg-gold-50 px-2 py-0.5 text-xs font-medium text-gold-800 ring-1 ring-inset ring-gold-200"
+                          title="{{ 'widget.pure_hint'|trans }}">
+                        {{ 'widget.pure_badge'|trans }}
+                    </span>
+                </div>
+                <p class="mt-3 text-3xl font-semibold tracking-tight tabular-nums">
+                    {{ holding.pureMetalWeight|format_number({max_fraction_digit: 2, min_fraction_digit: 2}) }}
+                    <span class="text-lg font-medium text-stone-500">{{ grams }}</span>
+                </p>
+                <p class="mt-1 text-xs text-stone-500">{{ 'widget.in_coins'|trans({'count': holding.coins}) }}</p>
+                <dl class="mt-5 space-y-2 border-t border-stone-100 pt-4 text-sm">
+                    <div class="flex items-baseline justify-between gap-3">
+                        <dt class="text-stone-500">{{ 'widget.worth_now'|trans }}</dt>
+                        <dd class="flex items-baseline gap-2 font-semibold tabular-nums">
+                            {% if pricePerGram is null %}
+                                <span class="text-stone-400" title="{{ 'widget.no_quote'|trans }}">—</span>
+                            {% else %}
+                                {{ (holding.marketValue / 100)|format_currency(currency) }}
+                                {{ widget.change(valueChange) }}
+                            {% endif %}
+                        </dd>
+                    </div>
+                    <div class="flex items-baseline justify-between gap-3">
+                        <dt class="text-stone-500">{{ 'widget.paid'|trans }}</dt>
+                        <dd class="tabular-nums text-stone-700">{{ (holding.purchaseValue / 100)|format_currency(currency) }}</dd>
+                    </div>
+                </dl>
+            </article>
+
+            <article class="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                    <h2 class="text-sm font-medium text-stone-500">
+                        {{ 'widget.gram'|trans({'metal': ('metal.' ~ holding.metal)|trans|lower}) }}
+                    </h2>
+                    <span class="rounded-full bg-gold-50 px-2 py-0.5 text-xs font-medium text-gold-800 ring-1 ring-inset ring-gold-200"
+                          title="{{ 'widget.pure_hint'|trans }}">
+                        {{ 'widget.pure_badge'|trans }}
+                    </span>
+                </div>
+                <p class="mt-3 text-3xl font-semibold tracking-tight tabular-nums">
+                    {% if pricePerGram is null %}
+                        <span class="text-stone-400">—</span>
+                    {% else %}
+                        {{ (pricePerGram / 100)|format_currency(currency) }}
+                        <span class="text-lg font-medium text-stone-500">/ {{ grams }}</span>
+                    {% endif %}
+                </p>
+                <p class="mt-1 text-xs text-stone-500">
+                    {% if pricePerGram is null %}
+                        {{ 'widget.no_quote'|trans }}
+                    {% else %}
+                        {{ 'widget.today'|trans }} · <span title="{{ 'widget.source_hint'|trans }}">{{ holding.priceSource|upper }}</span>
+                    {% endif %}
+                </p>
+                <dl class="mt-5 space-y-2 border-t border-stone-100 pt-4 text-sm">
+                    <div class="flex items-baseline justify-between gap-3">
+                        <dt class="text-stone-500">{{ 'widget.bought_at'|trans }}</dt>
+                        <dd class="tabular-nums text-stone-700">
+                            {{ (holding.averagePurchasePerGram / 100)|format_currency(currency) }} / {{ grams }}
+                        </dd>
+                    </div>
+                    {% if pricePerGram is not null %}
+                        {% set perGram = pricePerGram - holding.averagePurchasePerGram %}
+                        {% set perGramChange = holding.averagePurchasePerGram > 0 ? perGram / holding.averagePurchasePerGram * 100 : 0 %}
+                        <div class="flex items-baseline justify-between gap-3">
+                            <dt class="text-stone-500">{{ 'widget.difference'|trans }}</dt>
+                            <dd class="flex items-baseline gap-2 font-semibold tabular-nums">
+                                {{ (perGram / 100)|format_currency(currency) }} / {{ grams }}
+                                {{ widget.change(perGramChange) }}
+                            </dd>
+                        </div>
+                    {% endif %}
+                </dl>
+            </article>
+        </div>
+
+        {% set priceChart = charts[holding.metal ~ '|' ~ holding.currency] %}
+        <article class="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                    <h2 class="text-sm font-medium text-stone-500">
+                        {{ 'chart.title'|trans({'metal': ('metal.' ~ holding.metal)|trans|lower}) }}
+                    </h2>
+                    {% if priceChart.data.changePercent is not null %}
+                        <p class="mt-1 flex items-baseline gap-2">
+                            {{ widget.change(priceChart.data.changePercent) }}
+                            <span class="text-xs text-stone-500">{{ ('chart.over.' ~ period)|trans }}</span>
+                        </p>
+                    {% endif %}
+                </div>
+                <nav aria-label="{{ 'chart.period'|trans }}" class="inline-flex rounded-lg bg-stone-100 p-0.5 text-sm">
+                    {% for option in periods %}
+                        <a href="{{ path('inventory_home', link_query|merge({period: option})|merge(page > 1 ? {page: page} : {})) }}"
+                           {% if option == period %}aria-current="true"{% endif %}
+                           class="rounded-md px-3 py-1 font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400
+                                  {{ option == period ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-900' }}">
+                            {{ ('chart.period_' ~ option)|trans }}
+                        </a>
+                    {% endfor %}
+                </nav>
+            </div>
+
+            {% if priceChart.view %}
+                <div class="mt-4 h-72"
+                     data-controller="price-chart"
+                     data-price-chart-currency-value="{{ holding.currency }}"
+                     data-price-chart-locale-value="{{ locale }}"
+                     data-action="chartjs:pre-connect->price-chart#preConnect">
+                    {{ render_chart(priceChart.view) }}
+                </div>
+                <p class="mt-2 text-xs text-stone-400">{{ 'chart.source'|trans({'source': priceChart.data.source|upper}) }}</p>
+            {% else %}
+                <p class="mt-6 rounded-xl border border-dashed border-stone-300 px-4 py-10 text-center text-sm text-stone-500">
+                    {{ 'chart.unavailable'|trans({'metal': ('metal.' ~ holding.metal)|trans|lower, 'currency': holding.currency}) }}
+                </p>
+            {% endif %}
+        </article>
+    {% endfor %}
+    <p class="text-xs text-stone-400">{{ 'widget.pure_note'|trans }}</p>
+</section>

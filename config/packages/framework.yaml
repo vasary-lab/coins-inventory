@@ -1,8 +1,20 @@
+# yaml-language-server: $schema=../schema.json
 framework:
     secret: '%env(APP_SECRET)%'
-    session: false
-    serializer:
-        name_converter: 'serializer.name_converter.camel_case_to_snake_case'
+    # Behind the ingress: the scheme and host of the sign-in callback URL come from X-Forwarded-*.
+    trusted_proxies: '%env(TRUSTED_PROXIES)%'
+    trusted_headers: ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-forwarded-port']
+    session:
+        handler_id: App\Shared\Infrastructure\Session\RedisSessionHandler
+        name: coins_session
+        cookie_secure: auto
+        cookie_httponly: true
+        cookie_samesite: lax
+        cookie_lifetime: 0
+        gc_maxlifetime: 43200
+
+parameters:
+    env(TRUSTED_PROXIES): 'PRIVATE_SUBNETS'
 
 when@test:
     framework:

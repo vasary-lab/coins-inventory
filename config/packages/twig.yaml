@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../schema.json
+twig:
+    file_name_pattern: '*.twig'
+    paths:
+        '%kernel.project_dir%/src/Modules/Identity/Presentation/templates': Identity
+        '%kernel.project_dir%/src/Modules/Inventory/Presentation/templates': Inventory
+        '%kernel.project_dir%/src/Modules/Market/Presentation/templates': Market
+
+when@test:
+    twig:
+        strict_variables: true

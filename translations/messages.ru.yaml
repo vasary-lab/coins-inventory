@@ -1,0 +1,12 @@
+app:
+    title: Коллекция монет
+    tagline: Драгоценные металлы
+pager:
+    label: Страницы
+    previous: Назад
+    next: Вперёд
+nav:
+    label: Основное меню
+    language: Язык
+    language_ru: Русский
+    language_en: English

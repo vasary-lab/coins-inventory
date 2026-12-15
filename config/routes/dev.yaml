@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../vendor/symfony/routing/Loader/schema/routing.schema.json
+
+# Signing in without Authentik, for local development: the dev environment only (see DevLoginController).
+when@dev:
+    identity_dev_login:
+        path: /dev/login
+        controller: App\Modules\Identity\Presentation\Dev\DevLoginController
+        methods: [GET]

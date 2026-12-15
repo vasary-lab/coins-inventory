@@ -1,0 +1,57 @@
+# Boundaries between modules. Each new module adds two layers and one rule:
+#   <Module>          = src/Modules/<Module>/.* minus Contracts  → [<Module>Contracts, Shared]
+#   <Module>Contracts = src/Modules/<Module>/Contracts/.*        → [Shared]
+#
+# A module that must read another one adds a third layer: <Module>Acl over
+# src/Modules/<Module>/Infrastructure/Acl/.*, excluded from the module's own layer and allowed to name the
+# foreign <Other>Contracts. Those adapters implement ports the module itself declares, so the rest of it
+# never sees a foreign class and the adapter is the whole surface to rewrite when the module leaves.
+deptrac:
+    # Paths are relative to this file.
+    paths: [../src]
+    layers:
+        - name: Shared
+          collectors: [{ type: directory, value: src/Shared/.* }]
+        - name: Composition
+          collectors: [{ type: directory, value: src/Presentation/.* }]
+
+        - name: Identity
+          collectors:
+              - type: bool
+                must: [{ type: directory, value: src/Modules/Identity/.* }]
+                must_not: [{ type: directory, value: src/Modules/Identity/Contracts/.* }]
+        - name: IdentityContracts
+          collectors: [{ type: directory, value: src/Modules/Identity/Contracts/.* }]
+
+        - name: Inventory
+          collectors:
+              - type: bool
+                must: [{ type: directory, value: src/Modules/Inventory/.* }]
+                must_not:
+                    - { type: directory, value: src/Modules/Inventory/Contracts/.* }
+                    - { type: directory, value: src/Modules/Inventory/Infrastructure/Acl/.* }
+        - name: InventoryContracts
+          collectors: [{ type: directory, value: src/Modules/Inventory/Contracts/.* }]
+        - name: InventoryAcl
+          collectors: [{ type: directory, value: src/Modules/Inventory/Infrastructure/Acl/.* }]
+
+        - name: Market
+          collectors:
+              - type: bool
+                must: [{ type: directory, value: src/Modules/Market/.* }]
+                must_not: [{ type: directory, value: src/Modules/Market/Contracts/.* }]
+        - name: MarketContracts
+          collectors: [{ type: directory, value: src/Modules/Market/Contracts/.* }]
+    ruleset:
+        Shared: ~
+        # The shell only: health today, layout and navigation with the UI. A screen belongs to the module that
+        # owns it. Widening this list means deciding to put a feature outside every module.
+        Composition: [Shared]
+        Identity: [IdentityContracts, Shared]
+        IdentityContracts: [Shared]
+        Inventory: [InventoryContracts, Shared]
+        InventoryContracts: [Shared]
+        # The anticorruption layer, and the only place in Inventory that may name Market.
+        InventoryAcl: [Inventory, InventoryContracts, MarketContracts, Shared]
+        Market: [MarketContracts, Shared]
+        MarketContracts: [Shared]

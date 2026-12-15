@@ -56,6 +56,26 @@ autoscaling:
   targetCPUUtilizationPercentage: 80
   targetMemoryUtilizationPercentage: 80
 
+# Records the metal prices in the quote history on a schedule (php bin/console market:record-quote). It runs the
+# application image with the same env, volumes and secrets as the application, and needs only the Redis settings.
+quoteRecorder:
+  enabled: false
+  schedule: "0 * * * *"
+  currencies:
+    - EUR
+  # Metals to ask for; empty means every metal the application knows.
+  metals: []
+  startingDeadlineSeconds: 600
+  activeDeadlineSeconds: 300
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
+
 volumes: []
 
 volumeMounts: []

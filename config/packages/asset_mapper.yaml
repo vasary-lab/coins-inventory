@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../schema.json
+framework:
+    asset_mapper:
+        paths:
+            - assets/
+        missing_import_mode: strict
+        importmap_path: '%kernel.project_dir%/config/importmap.php'
+
+when@prod:
+    framework:
+        asset_mapper:
+            missing_import_mode: warn

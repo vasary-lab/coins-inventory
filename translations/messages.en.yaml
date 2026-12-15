@@ -1,0 +1,12 @@
+app:
+    title: Coin collection
+    tagline: Precious metals
+pager:
+    label: Pages
+    previous: Back
+    next: Next
+nav:
+    label: Main menu
+    language: Language
+    language_ru: Русский
+    language_en: English
