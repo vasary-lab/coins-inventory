@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../schema.json
+twig_component:
+    anonymous_template_directory: 'components/'
+    defaults:
+        # Shell components; a module maps its own namespace to '@<Module>/components/' when it has some.
+        App\Presentation\Component\: 'components/'

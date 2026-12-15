@@ -1,0 +1,42 @@
+name: Tag release
+
+# Runs when a release pull request ("chore(release): X.Y.Z", made by release.yml) lands on main: tags that commit and
+# creates the GitHub Release from the changelog. The tag is pushed with RELEASE_TOKEN so that publish.yml starts for it.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tag:
+    if: startsWith(github.event.head_commit.message, 'chore(release): ')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          token: ${{ secrets.RELEASE_TOKEN }}
+
+      - name: Tag and publish the release
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          version=$(printf '%s' "$MESSAGE" | head -n 1 | sed -nE 's/^chore\(release\): ([0-9]+\.[0-9]+\.[0-9]+).*/\1/p')
+          if [ -z "$version" ]; then echo "No version in the commit message"; exit 1; fi
+          if git rev-parse -q --verify "refs/tags/$version" >/dev/null; then echo "$version is already tagged"; exit 0; fi
+
+          # The notes: the section of this version in the changelog, up to its closing rule.
+          awk -v v="$version" '$0 ~ "^## " v " " {on=1; next} on && /^---$/ {exit} on {print}' docs/CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if [ ! -s "$RUNNER_TEMP/notes.md" ]; then echo "No section for $version in docs/CHANGELOG.md"; exit 1; fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$version" -m "$version"
+          git push origin "$version"
+          gh release create "$version" --title "$version" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag

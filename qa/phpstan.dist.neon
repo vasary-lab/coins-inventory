@@ -1,0 +1,26 @@
+# Paths are relative to this file.
+parameters:
+    level: max
+    paths:
+        - ../src
+        - ../tests
+    tmpDir: ../var/cache/phpstan
+
+    # Every exception a method can throw — directly or from a call — is documented with @throws.
+    # Only \Error is unchecked (PHPStan default): it signals a bug, not a case to handle.
+    exceptions:
+        check:
+            missingCheckedExceptionInThrows: true
+            tooWideThrowType: true
+
+    ignoreErrors:
+        # Test methods and test base classes need no @throws: PHPUnit reports any exception.
+        # Fixtures (they stand in for production code) are still checked.
+        -
+            identifier: missingType.checkedException
+            paths:
+                - ../tests/*Test.php
+                - ../tests/*TestCase.php
+    symfony:
+        # The test container: it has everything the app has, plus the test-only services tests fetch.
+        containerXmlPath: ../var/cache/test/App_KernelTestDebugContainer.xml

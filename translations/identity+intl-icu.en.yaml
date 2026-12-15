@@ -1,0 +1,9 @@
+denied:
+    title: Access denied
+    text: You are signed in, but your account is not in the group allowed to use the collection.
+failed:
+    title: Sign-in failed
+    text: The sign-in server did not confirm who you are. Please try again.
+    retry: Sign in again
+nav:
+    sign_out: Sign out

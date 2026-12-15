@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Coin Inventory Service</title>
-  <meta name="description" content="Coin Inventory Service: PHP 8.4 and Symfony 8.1 inventory microservice with REST API, MCP tools, XAUS valuation, Redis storage, and Helm deployment.">
+  <meta name="description" content="Coin Inventory Service: PHP 8.5 and Symfony 8.2 inventory service with a web UI, REST API, MCP tools, XAUS valuation, Redis storage, and Helm deployment.">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -45,16 +45,16 @@
     <section id="top" class="relative z-10 mx-auto grid max-w-7xl items-center gap-12 px-6 pb-20 pt-12 lg:grid-cols-[1.02fr_0.98fr] lg:pt-20">
       <div class="max-w-3xl">
         <p class="mb-5 inline-flex items-center gap-2 rounded-full border border-mint/20 bg-white px-4 py-2 text-sm font-semibold text-mint shadow-sm">
-          PHP 8.4 · Symfony 8.1 · Redis · MCP
+          PHP 8.5 · Symfony 8.2 · Redis · MCP
         </p>
         <h1 class="text-5xl font-black leading-[1.02] tracking-normal text-ink sm:text-6xl lg:text-7xl">
           Coin Inventory Service
         </h1>
         <p class="mt-7 max-w-2xl text-lg leading-8 text-steel">
           An investment coin portfolio service for tracking acquisition cost, live metal value,
-          and profit or loss per coin. It stores the collection in Redis, values gold with XAUS
-          spot prices, exposes REST endpoints, and gives AI assistants the same capabilities through
-          Symfony MCP tools.
+          and profit or loss per coin. It stores the collection in Redis, values gold, silver and platinum with XAUS
+          prices, shows it in a web interface behind an Authentik sign-in, exposes REST endpoints, and gives
+          AI assistants the same capabilities through Symfony MCP tools.
         </p>
         <div class="mt-9 flex flex-wrap gap-3">
           <a href="#profitability" class="inline-flex h-12 items-center justify-center rounded-md bg-ink px-5 text-sm font-bold text-white shadow-panel hover:bg-black">
@@ -122,7 +122,7 @@
           <article class="rounded-lg border border-zinc-200 bg-[#fbfdff] p-5">
             <p class="text-2xl font-black text-signal">02</p>
             <h3 class="mt-4 text-lg font-black">XAUS Valuation</h3>
-            <p class="mt-3 text-sm leading-6 text-steel">Fetches gold spot price per gram and adjusts it by karat before multiplying by pure metal weight.</p>
+            <p class="mt-3 text-sm leading-6 text-steel">Fetches the price of a gram of the pure metal and multiplies it by the weight of pure metal in the coin: weight times purity, counted once.</p>
           </article>
           <article class="rounded-lg border border-zinc-200 bg-[#fbfdff] p-5">
             <p class="text-2xl font-black text-leaf">03</p>
@@ -175,14 +175,14 @@
           <p class="text-sm font-bold uppercase tracking-[0.18em] text-mint">Valuation flow</p>
           <h2 class="mt-3 text-4xl font-black tracking-normal text-ink">From coin specs to portfolio signal.</h2>
           <p class="mt-5 text-base leading-7 text-steel">
-            Every report follows the same path: get the XAUS gram price, adjust it by karat,
-            multiply by pure metal weight, then compare it with the original purchase price.
+            Every report follows the same path: get the gram price of the pure metal from XAUS,
+            multiply it by the pure metal weight of the coin, then compare it with the original purchase price.
           </p>
         </div>
         <div class="grid gap-3 sm:grid-cols-2">
           <div class="rounded-lg border border-zinc-200 bg-[#fbfdff] p-5">
             <p class="text-xs font-bold uppercase tracking-[0.18em] text-steel">Formula</p>
-            <p class="mt-3 font-mono text-sm leading-6 text-ink">spotGram * karat / 24 * pureMetalWeight</p>
+            <p class="mt-3 font-mono text-sm leading-6 text-ink">pureGramPrice * pureMetalWeight</p>
           </div>
           <div class="rounded-lg border border-zinc-200 bg-[#fbfdff] p-5">
             <p class="text-xs font-bold uppercase tracking-[0.18em] text-steel">Pure metal</p>
@@ -213,15 +213,19 @@
           </div>
           <div class="grid gap-3">
             <div class="rounded-lg border border-zinc-200 bg-[#fbfdff] p-4">
-              <code class="text-sm font-black text-ink">coins_inventory_list</code>
+              <code class="text-sm font-black text-ink">inventory_list</code>
               <p class="mt-2 text-sm text-steel">Lists coins with current calculated metal values.</p>
             </div>
             <div class="rounded-lg border border-zinc-200 bg-[#fbfdff] p-4">
-              <code class="text-sm font-black text-ink">coins_inventory_place</code>
+              <code class="text-sm font-black text-ink">inventory_place</code>
               <p class="mt-2 text-sm text-steel">Adds a coin using the same validation rules as the REST API.</p>
             </div>
             <div class="rounded-lg border border-zinc-200 bg-[#fbfdff] p-4">
-              <code class="text-sm font-black text-ink">coins_inventory_profitability</code>
+              <code class="text-sm font-black text-ink">inventory_update</code> · <code class="text-sm font-black text-ink">inventory_remove</code>
+              <p class="mt-2 text-sm text-steel">Changes or removes a coin by id, optionally under the version it was read at.</p>
+            </div>
+            <div class="rounded-lg border border-zinc-200 bg-[#fbfdff] p-4">
+              <code class="text-sm font-black text-ink">inventory_profitability</code>
               <p class="mt-2 text-sm text-steel">Returns per-coin and portfolio profit/loss grouped by currency.</p>
             </div>
           </div>

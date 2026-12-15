@@ -1,0 +1,21 @@
+nav:
+    quotes: Quotes
+quotes:
+    title: Quote history
+    subtitle: Every price request made to a provider in the last month, newest first. Answers from the cache are not listed.
+    empty: No request has been made to a provider yet.
+    time: Time (UTC)
+    metal: Metal
+    currency: Currency
+    price: Price of a gram
+    provider: Provider
+    status: Result
+    duration: Response time
+    answered: Answered
+    failed: Failed
+    ms: '{ms} ms'
+    range: 'Requests {from}–{to} of {total}'
+metal:
+    gold: Gold
+    silver: Silver
+    platinum: Platinum

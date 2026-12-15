@@ -1,0 +1,4 @@
+# Rootless Podman only: make COMPOSE_OVERRIDE=.docker/compose.podman.yaml up
+services:
+  coin-service:
+    userns_mode: keep-id

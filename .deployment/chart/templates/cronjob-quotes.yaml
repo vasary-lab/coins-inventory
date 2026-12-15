@@ -1,0 +1,78 @@
+{{- if .Values.quoteRecorder.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "chart.fullname" . }}-quotes
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+    app.kubernetes.io/component: quote-recorder
+spec:
+  schedule: {{ .Values.quoteRecorder.schedule | quote }}
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: {{ .Values.quoteRecorder.startingDeadlineSeconds }}
+  successfulJobsHistoryLimit: {{ .Values.quoteRecorder.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.quoteRecorder.failedJobsHistoryLimit }}
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: {{ .Values.quoteRecorder.activeDeadlineSeconds }}
+      template:
+        metadata:
+          labels:
+            {{- /* Not the name the Service and the Deployment select on: this pod serves no HTTP and must get no traffic. */}}
+            helm.sh/chart: {{ include "chart.chart" . }}
+            app.kubernetes.io/name: {{ include "chart.name" . }}-quotes
+            app.kubernetes.io/instance: {{ .Release.Name }}
+            app.kubernetes.io/component: quote-recorder
+            app.kubernetes.io/managed-by: {{ .Release.Service }}
+        spec:
+          restartPolicy: Never
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          serviceAccountName: {{ include "chart.serviceAccountName" . }}
+          securityContext:
+            {{- toYaml .Values.podSecurityContext | nindent 12 }}
+          containers:
+            - name: quotes
+              securityContext:
+                {{- toYaml .Values.securityContext | nindent 16 }}
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              command: ["php", "bin/console", "market:record-quote"]
+              args:
+                {{- range .Values.quoteRecorder.currencies }}
+                - {{ . | quote }}
+                {{- end }}
+                {{- range .Values.quoteRecorder.metals }}
+                - {{ printf "--metal=%s" . | quote }}
+                {{- end }}
+                - "--no-interaction"
+              {{- with .Values.env }}
+              env:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+              resources:
+                {{- toYaml .Values.quoteRecorder.resources | nindent 16 }}
+              {{- with .Values.volumeMounts }}
+              volumeMounts:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+          {{- with .Values.volumes }}
+          volumes:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.nodeSelector }}
+          nodeSelector:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.affinity }}
+          affinity:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.tolerations }}
+          tolerations:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+{{- end }}

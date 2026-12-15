@@ -1,0 +1,121 @@
+nav:
+    coins: Монеты
+coins:
+    title: Монеты
+    count: '{count, plural, =0 {Пока нет монет} one {# монета} few {# монеты} many {# монет} other {# монеты}}'
+    empty: Коллекция пуста. Добавьте первую монету.
+    add: Добавить монету
+    actions: Действия
+    edit: Изменить
+    delete: Удалить
+    shown: '{shown} из {total}'
+    of_alloy: 'вес {weight} г · проба {purity} %'
+    total: Итого
+    range: 'Монеты {from}–{to} из {total}'
+    total_shown: Итого по выбранным
+    confirm_delete: 'Удалить «{name}» из коллекции?'
+field:
+    name: Название
+    description: Описание
+    metal: Металл
+    country: Страна
+    year: Год
+    nominal: Номинал
+    weight: Вес
+    purity: Проба
+    pure_metal: Чистый металл
+    purchase_date: Дата покупки
+    purchase_price: Цена покупки
+    currency: Валюта
+    market_value: Стоимость по металлу
+metal:
+    gold: Золото
+    silver: Серебро
+    platinum: Платина
+country:
+    usa: США
+    canada: Канада
+    unitedKingdom: Великобритания
+    australia: Австралия
+    southAfrica: ЮАР
+unit:
+    gram: г
+form:
+    new_title: Новая монета
+    edit_title: Изменить монету
+    back: К коллекции
+    choose: Выберите…
+    cancel: Отмена
+    create: Добавить
+    save: Сохранить
+    section:
+        coin: Монета
+        metal: Металл
+        purchase: Покупка
+    error:
+        stale: Форма устарела. Обновите страницу и попробуйте снова.
+        conflict: Пока вы редактировали, монету изменили в другом месте. Ничего не перезаписано — обновите страницу.
+        integer: Введите целое число.
+        number: Введите число, например 31,1035.
+        price: Введите сумму, например 2765,00.
+flash:
+    placed: Монета добавлена.
+    updated: Изменения сохранены.
+    removed: Монета удалена.
+    already_removed: Этой монеты уже нет в коллекции.
+    changed_meanwhile: Монету изменили, пока страница была открыта. Она не удалена — проверьте и попробуйте снова.
+widget:
+    label: Сводка по коллекции
+    holding: '{metal} в коллекции'
+    gram: 'Цена грамма: {metal}'
+    pure_badge: чистый металл
+    pure_hint: Вес монет с учётом пробы
+    pure_note: 'Чистый металл — вес монеты с учётом пробы: 31,1 г при пробе 91,67 % — это 28,51 г. Цены и суммы считаются по нему, а не по весу самой монеты.'
+    in_coins: '{count, plural, one {в # монете} other {в # монетах}}'
+    worth_now: Стоит сейчас
+    paid: Куплено за
+    today: Рыночная цена сегодня
+    source_hint: Откуда взята цена
+    bought_at: В среднем куплено по
+    difference: Разница
+    no_quote: Нет котировки — сервис цен не ответил.
+chart:
+    title: 'Динамика цены грамма: {metal}'
+    price: Цена грамма
+    source: 'Источник: {source}'
+    bought: Куплено в среднем
+    period: Период графика
+    period_1m: 1 мес.
+    period_3m: 3 мес.
+    period_6m: 6 мес.
+    period_1y: Год
+    period_5y: 5 лет
+    over:
+        1m: за месяц
+        3m: за 3 месяца
+        6m: за полгода
+        1y: за год
+        5y: за 5 лет
+    unavailable: 'Истории цен нет: {metal} в валюте {currency} мы пока не умеем показывать (история есть в долларах и евро).'
+filter:
+    label: Фильтр монет
+    purchase_date: Дата покупки
+    purchase_price: Цена покупки
+    from: от
+    to: до
+    any: Любой
+    apply: Применить
+    reset: Сбросить
+    nothing: Ни одна монета не подходит под фильтр.
+    hint: Цена — в валюте покупки, суммой вроде 2765,50. Даты — день покупки.
+    field:
+        purchased_from: Дата покупки, от
+        purchased_to: Дата покупки, до
+        price_from: Цена покупки, от
+        price_to: Цена покупки, до
+        nominal: Номинал
+    error:
+        date: введите дату в виде год-месяц-день
+        price: введите сумму, например 2765,50
+        nominal: введите целое число
+        range: начало позже конца, диапазон не применён

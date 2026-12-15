@@ -1,0 +1,198 @@
+{% extends 'base.html.twig' %}
+
+{% trans_default_domain 'inventory' %}
+
+{% block title %}{{ 'coins.title'|trans }} · {{ parent() }}{% endblock %}
+
+{% macro sortable(label, key, align, sorting, query) %}
+    {% set active = sorting.isBy(key) %}
+    <th scope="col" class="px-3 py-3 text-{{ align }} text-xs font-medium uppercase tracking-wide"
+        {% if active %}aria-sort="{{ sorting.descending ? 'descending' : 'ascending' }}"{% endif %}>
+        <a href="{{ path('inventory_home', query|merge(sorting.toggled(key))) }}"
+           class="inline-flex items-center gap-1 rounded transition hover:text-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400
+                  {{ active ? 'text-stone-900' : 'text-stone-500' }}">
+            {{ label }}
+            <svg class="h-3 w-3 {{ active ? '' : 'opacity-0' }} {{ active and not sorting.descending ? '' : 'rotate-180' }}" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M10 17a.75.75 0 0 1-.75-.75V5.612L5.29 9.77a.75.75 0 0 1-1.08-1.04l5.25-5.5a.75.75 0 0 1 1.08 0l5.25 5.5a.75.75 0 1 1-1.08 1.04l-3.96-4.158V16.25A.75.75 0 0 1 10 17Z" clip-rule="evenodd"/>
+            </svg>
+        </a>
+    </th>
+{% endmacro %}
+{% import _self as table %}
+
+{% block body %}
+    <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-semibold tracking-tight">{{ 'coins.title'|trans }}</h1>
+            <p class="mt-1 text-sm text-stone-500">
+                {% if filter.isActive %}
+                    {{ 'coins.shown'|trans({'shown': matching, 'total': collection_size}) }}
+                {% else %}
+                    {{ 'coins.count'|trans({'count': collection_size}) }}
+                {% endif %}
+            </p>
+        </div>
+        <a href="{{ path('inventory_coin_new') }}"
+           class="inline-flex h-10 items-center gap-2 rounded-lg bg-stone-900 px-4 text-sm font-medium text-white shadow-sm
+                  transition hover:bg-stone-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400">
+            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z"/>
+            </svg>
+            {{ 'coins.add'|trans }}
+        </a>
+    </div>
+
+    {% if holdings %}
+        {% include '@Inventory/_holdings.html.twig' %}
+    {% endif %}
+
+    {% if collection_size == 0 %}
+        <div class="mt-8 rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-16 text-center">
+            <p class="text-sm text-stone-500">{{ 'coins.empty'|trans }}</p>
+        </div>
+    {% else %}
+        {% include '@Inventory/_filter.html.twig' %}
+    {% endif %}
+
+    {% if collection_size > 0 and coins is empty %}
+        <div class="mt-4 rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-12 text-center">
+            <p class="text-sm text-stone-500">{{ 'filter.nothing'|trans }}</p>
+        </div>
+    {% elseif coins is not empty %}
+        {# The address of a header link: the filter and the chart period stay, the sorting is the link's own. #}
+        {% set header_query = link_query|filter((v, k) => k not in ['sort', 'dir'])|merge({period: period}) %}
+        {% set th = 'px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-stone-500' %}
+        <div class="mt-4 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-stone-200 text-sm">
+                    <thead class="bg-stone-50">
+                        <tr>
+                            {{ table.sortable('field.name'|trans, 'name', 'left', sorting, header_query) }}
+                            {{ table.sortable('field.country'|trans, 'country', 'left', sorting, header_query) }}
+                            {{ table.sortable('field.year'|trans, 'year', 'right', sorting, header_query) }}
+                            {{ table.sortable('field.nominal'|trans, 'nominal', 'right', sorting, header_query) }}
+                            <th scope="col" class="{{ th }}">{{ 'field.metal'|trans }}</th>
+                            {{ table.sortable('field.pure_metal'|trans, 'pure_metal', 'right', sorting, header_query) }}
+                            {{ table.sortable('field.purchase_date'|trans, 'purchase_date', 'left', sorting, header_query) }}
+                            {{ table.sortable('field.purchase_price'|trans, 'purchase_price', 'right', sorting, header_query) }}
+                            {{ table.sortable('field.market_value'|trans, 'market_value', 'right', sorting, header_query) }}
+                            <th scope="col" class="px-3 py-3"><span class="sr-only">{{ 'coins.actions'|trans }}</span></th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-stone-100">
+                        {% for coin in coins %}
+                            {% set change = coin.marketValue - coin.purchasePrice %}
+                            <tr class="group transition hover:bg-stone-50/70">
+                                <td class="px-3 py-3">
+                                    <div class="font-medium text-stone-900">{{ coin.name }}</div>
+                                    {% if coin.description %}
+                                        <div class="mt-0.5 max-w-[14rem] truncate text-xs text-stone-500" title="{{ coin.description }}">
+                                            {{ coin.description }}
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td class="whitespace-nowrap px-3 py-3 text-stone-700">{{ ('country.' ~ coin.country)|trans }}</td>
+                                <td class="px-3 py-3 text-right tabular-nums text-stone-600">{{ coin.year }}</td>
+                                <td class="px-3 py-3 text-right tabular-nums text-stone-600">{{ coin.nominal|format_number }}</td>
+                                <td class="whitespace-nowrap px-3 py-3">
+                                    {% set badge = {
+                                        gold: 'bg-gold-100 text-gold-800 ring-gold-300/60',
+                                        silver: 'bg-stone-100 text-stone-700 ring-stone-300/60',
+                                        platinum: 'bg-sky-50 text-sky-800 ring-sky-200/70',
+                                    } %}
+                                    <span class="inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium
+                                                 ring-1 ring-inset {{ badge[coin.metal] ?? badge.silver }}">
+                                        {{ ('metal.' ~ coin.metal)|trans }} · {{ coin.karats }}K
+                                    </span>
+                                </td>
+                                <td class="whitespace-nowrap px-3 py-3 text-right tabular-nums">
+                                    <div class="text-stone-800">
+                                        {{ coin.pureMetalWeight|format_number({max_fraction_digit: 2, min_fraction_digit: 2}) }} {{ 'unit.gram'|trans }}
+                                    </div>
+                                    <div class="mt-0.5 text-xs text-stone-500">
+                                        {{ 'coins.of_alloy'|trans({
+                                            'weight': coin.weight|format_number({max_fraction_digit: 4}),
+                                            'purity': coin.purity|format_number({max_fraction_digit: 3}),
+                                        }) }}
+                                    </div>
+                                </td>
+                                <td class="whitespace-nowrap px-3 py-3 text-stone-600">{{ coin.purchaseDate|format_date('medium') }}</td>
+                                <td class="whitespace-nowrap px-3 py-3 text-right tabular-nums">
+                                    {{ (coin.purchasePrice / 100)|format_currency(coin.purchaseCurrency) }}
+                                </td>
+                                <td class="whitespace-nowrap px-3 py-3 text-right tabular-nums">
+                                    <div class="font-medium">{{ (coin.marketValue / 100)|format_currency(coin.purchaseCurrency) }}</div>
+                                    {% if coin.purchasePrice > 0 %}
+                                        <div class="text-xs {{ change >= 0 ? 'text-emerald-600' : 'text-rose-600' }}">
+                                            {{ change >= 0 ? '+' : '−' }}{{ (change|abs / coin.purchasePrice)|format_percent_number({max_fraction_digit: 1}) }}
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td class="whitespace-nowrap px-3 py-3 text-right">
+                                    <div class="flex justify-end gap-1 opacity-70 transition group-hover:opacity-100">
+                                        <a href="{{ path('inventory_coin_edit', {id: coin.id}) }}"
+                                           title="{{ 'coins.edit'|trans }}"
+                                           class="rounded-lg p-2 text-stone-500 transition hover:bg-stone-100 hover:text-stone-900
+                                                  focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400">
+                                            <span class="sr-only">{{ 'coins.edit'|trans }} {{ coin.name }}</span>
+                                            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                                <path d="m5.433 13.917 1.262-3.155A4 4 0 0 1 7.58 9.42l6.92-6.918a2.121 2.121 0 0 1 3 3l-6.92 6.918c-.383.383-.84.685-1.343.886l-3.154 1.262a.5.5 0 0 1-.65-.65Z"/>
+                                                <path d="M3.5 5.75c0-.69.56-1.25 1.25-1.25H10A.75.75 0 0 0 10 3H4.75A2.75 2.75 0 0 0 2 5.75v9.5A2.75 2.75 0 0 0 4.75 18h9.5A2.75 2.75 0 0 0 17 15.25V10a.75.75 0 0 0-1.5 0v5.25c0 .69-.56 1.25-1.25 1.25h-9.5c-.69 0-1.25-.56-1.25-1.25v-9.5Z"/>
+                                            </svg>
+                                        </a>
+                                        <form method="post" action="{{ path('inventory_coin_delete', {id: coin.id}) }}"
+                                              data-turbo-confirm="{{ 'coins.confirm_delete'|trans({'name': coin.name}) }}">
+                                            <input type="hidden" name="_csrf_token" data-controller="csrf-protection"
+                                                   value="{{ csrf_token('coin') }}">
+                                            <input type="hidden" name="version" value="{{ coin.version }}">
+                                            <button type="submit" title="{{ 'coins.delete'|trans }}"
+                                                    class="rounded-lg p-2 text-stone-500 transition hover:bg-rose-50 hover:text-rose-600
+                                                           focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-300">
+                                                <span class="sr-only">{{ 'coins.delete'|trans }} {{ coin.name }}</span>
+                                                <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                                    <path fill-rule="evenodd" d="M8.75 1A2.75 2.75 0 0 0 6 3.75v.443c-.795.077-1.584.176-2.365.298a.75.75 0 1 0 .23 1.482l.149-.022.841 10.518A2.75 2.75 0 0 0 7.596 19h4.807a2.75 2.75 0 0 0 2.742-2.53l.841-10.52.149.023a.75.75 0 0 0 .23-1.482A41.03 41.03 0 0 0 14 4.193V3.75A2.75 2.75 0 0 0 11.25 1h-2.5ZM10 4c.84 0 1.673.025 2.5.075V3.75c0-.69-.56-1.25-1.25-1.25h-2.5c-.69 0-1.25.56-1.25 1.25v.325C8.327 4.025 9.16 4 10 4ZM8.58 7.72a.75.75 0 0 0-1.5.06l.3 7.5a.75.75 0 1 0 1.5-.06l-.3-7.5Zm4.34.06a.75.75 0 1 0-1.5-.06l-.3 7.5a.75.75 0 1 0 1.5.06l.3-7.5Z" clip-rule="evenodd"/>
+                                                </svg>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="border-t border-stone-200 bg-stone-50/70">
+                        {% for currency, total in totals %}
+                            {% set totalChange = total.market - total.purchase %}
+                            <tr>
+                                <th scope="row" colspan="7" class="px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-stone-500">
+                                    {{ filter.isActive ? 'coins.total_shown'|trans : 'coins.total'|trans }}
+                                    {% if totals|length > 1 %}<span class="ml-1 normal-case">· {{ currency }}</span>{% endif %}
+                                </th>
+                                <td class="whitespace-nowrap px-3 py-3 text-right text-sm font-semibold tabular-nums">
+                                    {{ (total.purchase / 100)|format_currency(currency) }}
+                                </td>
+                                <td class="whitespace-nowrap px-3 py-3 text-right text-sm tabular-nums">
+                                    <div class="font-semibold">{{ (total.market / 100)|format_currency(currency) }}</div>
+                                    {% if total.purchase > 0 %}
+                                        <div class="text-xs {{ totalChange >= 0 ? 'text-emerald-600' : 'text-rose-600' }}">
+                                            {{ totalChange >= 0 ? '+' : '−' }}{{ (totalChange|abs / total.purchase)|format_percent_number({max_fraction_digit: 1}) }}
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td></td>
+                            </tr>
+                        {% endfor %}
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        {% include '_pager.html.twig' with {
+            route: 'inventory_home',
+            query: link_query|merge({period: period}),
+            page: page,
+            pages: pages,
+            window: window,
+            range: 'coins.range'|trans({'from': first, 'to': first + coins|length - 1, 'total': matching}),
+        } only %}
+    {% endif %}
+{% endblock %}

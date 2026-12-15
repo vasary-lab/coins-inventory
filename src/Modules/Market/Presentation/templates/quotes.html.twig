@@ -1,0 +1,83 @@
+{% extends 'base.html.twig' %}
+
+{% trans_default_domain 'market' %}
+
+{% block title %}{{ 'quotes.title'|trans }} · {{ parent() }}{% endblock %}
+
+{% block body %}
+    <div>
+        <h1 class="text-2xl font-semibold tracking-tight">{{ 'quotes.title'|trans }}</h1>
+        <p class="mt-1 text-sm text-stone-500">{{ 'quotes.subtitle'|trans }}</p>
+    </div>
+
+    {% if quotes.total == 0 %}
+        <div class="mt-8 rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-16 text-center">
+            <p class="text-sm text-stone-500">{{ 'quotes.empty'|trans }}</p>
+        </div>
+    {% else %}
+        {% set th = 'px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-stone-500' %}
+        {% set thr = 'px-4 py-3 text-right text-xs font-medium uppercase tracking-wide text-stone-500' %}
+        <div class="mt-8 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-stone-200 text-sm">
+                    <thead class="bg-stone-50">
+                        <tr>
+                            <th scope="col" class="{{ th }}">{{ 'quotes.time'|trans }}</th>
+                            <th scope="col" class="{{ th }}">{{ 'quotes.metal'|trans }}</th>
+                            <th scope="col" class="{{ th }}">{{ 'quotes.currency'|trans }}</th>
+                            <th scope="col" class="{{ thr }}">{{ 'quotes.price'|trans }}</th>
+                            <th scope="col" class="{{ th }}">{{ 'quotes.provider'|trans }}</th>
+                            <th scope="col" class="{{ th }}">{{ 'quotes.status'|trans }}</th>
+                            <th scope="col" class="{{ thr }}">{{ 'quotes.duration'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-stone-100">
+                        {% for quote in quotes.quotes %}
+                            <tr class="transition hover:bg-stone-50/70">
+                                <td class="whitespace-nowrap px-4 py-3 tabular-nums text-stone-700">
+                                    {{ quote.requestedAt|format_datetime('medium', 'medium', timezone: 'UTC') }}
+                                </td>
+                                <td class="whitespace-nowrap px-4 py-3">{{ ('metal.' ~ quote.metal)|trans }}</td>
+                                <td class="whitespace-nowrap px-4 py-3 text-stone-600">{{ quote.currency }}</td>
+                                <td class="whitespace-nowrap px-4 py-3 text-right font-medium tabular-nums">
+                                    {% if quote.pricePerGram is null %}
+                                        <span class="text-stone-400">—</span>
+                                    {% else %}
+                                        {{ quote.pricePerGram|format_currency(quote.currency, {fraction_digit: 4}) }}
+                                    {% endif %}
+                                </td>
+                                <td class="whitespace-nowrap px-4 py-3">
+                                    <span class="rounded-full bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-700">{{ quote.provider|upper }}</span>
+                                </td>
+                                <td class="px-4 py-3">
+                                    {% if quote.failure is null %}
+                                        <span class="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-200">
+                                            {{ 'quotes.answered'|trans }}
+                                        </span>
+                                    {% else %}
+                                        <span class="inline-flex items-center rounded-full bg-rose-50 px-2 py-0.5 text-xs font-medium text-rose-700 ring-1 ring-inset ring-rose-200">
+                                            {{ 'quotes.failed'|trans }}
+                                        </span>
+                                        <span class="mt-1 block max-w-md truncate text-xs text-stone-500" title="{{ quote.failure }}">{{ quote.failure }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="whitespace-nowrap px-4 py-3 text-right tabular-nums text-stone-500">
+                                    {{ 'quotes.ms'|trans({'ms': quote.durationMs}) }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% include '_pager.html.twig' with {
+            route: 'market_quotes',
+            query: {},
+            page: quotes.page,
+            pages: quotes.pages,
+            window: window,
+            range: 'quotes.range'|trans({'from': first, 'to': first + quotes.quotes|length - 1, 'total': quotes.total}),
+        } only %}
+    {% endif %}
+{% endblock %}

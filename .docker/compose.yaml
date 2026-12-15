@@ -1,0 +1,47 @@
+name: ${COMPOSE_PROJECT_NAME:-coins-inventory}
+
+services:
+  coin-service:
+    build:
+      context: ..
+      dockerfile: .docker/Dockerfile
+      target: development
+    image: ${COMPOSE_PROJECT_NAME:-coins-inventory}-app:dev
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    environment:
+      XDEBUG_MODE: ${XDEBUG_MODE:-off}
+      PHP_IDE_CONFIG: ${PHP_IDE_CONFIG:-serverName=coin-service}
+      SERVER_NAME: ${SERVER_NAME:-:80}
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      - ..:/app
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-8080}:80"
+    depends_on:
+      coin-db:
+        condition: service_healthy
+    networks: [edge, data]
+
+  coin-db:
+    image: redis:7.4.1-alpine
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-local-dev-only}"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-local-dev-only}", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - redis_data:/data
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    networks: [data, db-access]
+
+networks:
+  edge: {}
+  data:
+    internal: true
+  db-access: {}
+
+volumes:
+  redis_data:

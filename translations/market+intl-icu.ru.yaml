@@ -1,0 +1,21 @@
+nav:
+    quotes: Котировки
+quotes:
+    title: История котировок
+    subtitle: Каждый запрос цены к провайдеру за последний месяц, новые сверху. Ответы из кэша сюда не попадают.
+    empty: Запросов к провайдерам пока не было.
+    time: Время (UTC)
+    metal: Металл
+    currency: Валюта
+    price: Цена грамма
+    provider: Провайдер
+    status: Результат
+    duration: Время ответа
+    answered: Ответил
+    failed: Ошибка
+    ms: '{ms} мс'
+    range: 'Запросы {from}–{to} из {total}'
+metal:
+    gold: Золото
+    silver: Серебро
+    platinum: Платина

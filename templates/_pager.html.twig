@@ -1,0 +1,30 @@
+{#
+    The pager under a table. Expects: route, query (the other parameters of the address), page, pages, window (the
+    numbers to show, null for a gap) and range (the text on the left, already translated).
+#}
+<nav aria-label="{{ 'pager.label'|trans }}" class="mt-4 flex flex-wrap items-center justify-between gap-3">
+    <p class="text-sm text-stone-500">{{ range }}</p>
+    {% if pages > 1 %}
+        {% set item = 'inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-3 text-sm font-medium transition
+            focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400' %}
+        <div class="flex items-center gap-1">
+            {% if page > 1 %}
+                <a href="{{ path(route, query|merge({page: page - 1})) }}" rel="prev"
+                   class="{{ item }} text-stone-600 hover:bg-stone-100">← {{ 'pager.previous'|trans }}</a>
+            {% endif %}
+            {% for number in window %}
+                {% if number is null %}
+                    <span class="px-1 text-stone-400" aria-hidden="true">…</span>
+                {% elseif number == page %}
+                    <span aria-current="page" class="{{ item }} bg-stone-900 text-white">{{ number }}</span>
+                {% else %}
+                    <a href="{{ path(route, query|merge({page: number})) }}" class="{{ item }} text-stone-600 hover:bg-stone-100">{{ number }}</a>
+                {% endif %}
+            {% endfor %}
+            {% if page < pages %}
+                <a href="{{ path(route, query|merge({page: page + 1})) }}" rel="next"
+                   class="{{ item }} text-stone-600 hover:bg-stone-100">{{ 'pager.next'|trans }} →</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</nav>

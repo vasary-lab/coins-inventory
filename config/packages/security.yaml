@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=../schema.json
+# Two ways in: people sign in with Authentik (OIDC) and keep a session; the API and the MCP endpoint take a key.
+# The health probe stays open for Kubernetes and the image HEALTHCHECK.
+security:
+    providers:
+        identity:
+            id: App\Modules\Identity\Infrastructure\Security\IdentityUserProvider
+
+    firewalls:
+        dev:
+            pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
+            security: false
+        health:
+            pattern: ^/api/maintenance/health$
+            security: false
+        api:
+            pattern: ^/(api|_mcp)(/|$)
+            stateless: true
+            provider: identity
+            entry_point: App\Modules\Identity\Infrastructure\Security\ApiKeyAuthenticator
+            custom_authenticators:
+                - App\Modules\Identity\Infrastructure\Security\ApiKeyAuthenticator
+        main:
+            lazy: true
+            provider: identity
+            entry_point: App\Modules\Identity\Infrastructure\Security\OidcAuthenticator
+            custom_authenticators:
+                - App\Modules\Identity\Infrastructure\Security\OidcAuthenticator
+            logout:
+                path: identity_logout
+                target: identity_login
+                enable_csrf: true
+
+    # Only the first matching rule applies.
+    access_control:
+        - { path: ^/login(/|$), roles: PUBLIC_ACCESS }
+        # The language switch is in the header of the sign-in page too.
+        - { path: ^/locale/, roles: PUBLIC_ACCESS }
+        # Only reachable in the dev environment: the route exists nowhere else (config/routes/dev.yaml).
+        - { path: ^/dev/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/(api|_mcp)(/|$), roles: ROLE_API }
+        - { path: ^/, roles: ROLE_MEMBER }

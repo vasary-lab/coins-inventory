@@ -1,0 +1,30 @@
+name: QA
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Initialize the development environment
+        run: make init
+      - name: Run the same checks as local development
+        run: make qa
+      - name: Container logs on failure
+        if: failure()
+        run: docker compose -f .docker/compose.yaml --env-file .env.infrastructure.local logs --no-color --tail=100
+      - name: Stop containers
+        if: always()
+        run: make down
