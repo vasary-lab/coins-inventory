@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 import re
+import subprocess
 from datetime import datetime, timedelta, timezone
 from urllib.error import HTTPError
 from urllib.parse import quote
@@ -75,11 +76,55 @@ def keep_image_tags(repo, token):
     return keep
 
 
-def stale_image(version, keep):
+def manifest_children(repo, root_digests):
+    """Find every manifest referenced by a retained image index."""
+    reachable = set(root_digests)
+    inspected = set()
+    pending = list(root_digests)
+
+    while pending:
+        digest = pending.pop()
+
+        if digest in inspected:
+            continue
+
+        inspected.add(digest)
+        result = subprocess.run(
+            ["docker", "buildx", "imagetools", "inspect", "--raw", f"ghcr.io/{repo}@{digest}"],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        manifest = json.loads(result.stdout)
+
+        for child in manifest.get("manifests", []):
+            child_digest = child["digest"]
+            reachable.add(child_digest)
+
+            if child["mediaType"] in (
+                "application/vnd.oci.image.index.v1+json",
+                "application/vnd.docker.distribution.manifest.list.v2+json",
+            ):
+                pending.append(child_digest)
+
+    return reachable
+
+
+def stale_image(version, keep, reachable, cutoff):
     tags = version.get("metadata", {}).get("container", {}).get("tags", [])
 
-    # Multi-platform child manifests can be untagged. Their parent image may still be in use.
-    return bool(tags) and not any(tag in keep for tag in tags)
+    if tags:
+        return not any(tag in keep for tag in tags)
+
+    digest = version.get("name", "")
+    created_at = version.get("created_at")
+
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}", digest) or not created_at:
+        return False
+
+    created = datetime.fromisoformat(created_at.replace("Z", "+00:00"))
+    return digest not in reachable and created < cutoff
 
 
 def cleanup_images(repo, token, dry_run):
@@ -89,13 +134,25 @@ def cleanup_images(repo, token, dry_run):
     path = f"/{scope}/{quote(owner)}/packages/container/{quote(package, safe='')}/versions"
     keep = keep_image_tags(repo, token)
     versions = list(pages(path, token))
+    roots = {
+        version["name"]
+        for version in versions
+        if any(tag in keep for tag in version.get("metadata", {}).get("container", {}).get("tags", []))
+    }
+
+    if not roots or any(not re.fullmatch(r"sha256:[0-9a-f]{64}", digest) for digest in roots):
+        raise RuntimeError("Cannot identify retained GHCR image digests; refusing to delete versions")
+
+    reachable = manifest_children(repo, roots)
+    cutoff = datetime.now(timezone.utc) - timedelta(days=1)
 
     for version in versions:
-        if not stale_image(version, keep):
+        if not stale_image(version, keep, reachable, cutoff):
             continue
 
         tags = version["metadata"]["container"]["tags"]
-        print(f"{'Would delete' if dry_run else 'Deleting'} GHCR version {version['id']}: {', '.join(tags)}", flush=True)
+        label = ", ".join(tags) if tags else version["name"]
+        print(f"{'Would delete' if dry_run else 'Deleting'} GHCR version {version['id']}: {label}", flush=True)
 
         if not dry_run:
             api("DELETE", f"{path}/{version['id']}", token)
