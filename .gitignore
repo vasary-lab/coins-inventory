@@ -18,6 +18,7 @@ src/Infrastructure/Protobuf/Messages
 src/Infrastructure/Protobuf/Meta
 tests/.phpunit.cache
 .token.txt
+__pycache__/
 
 ###> symfony/asset-mapper ###
 /public/assets/
