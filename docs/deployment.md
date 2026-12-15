@@ -84,6 +84,23 @@ This compatibility mechanism remains in place. The reference's target is platfor
 variables; converting the Secret/chart is separate work and must preserve the running deployment.
 No cluster resources are applied and no image is pushed by an ordinary `make qa` or `make image`.
 
+Apply the encrypted production Secret from the repository with:
+
+```bash
+set -o pipefail
+sops -d .deployment/secrets/coins-inventory.sops.yaml | kubectl --context geron apply -f -
+```
+
+The production Deployment carries `secret.reloader.stakater.com/reload` on its own metadata, so the cluster's
+Reloader rolls the pods when the Secret data changes. The `.env.prod` file uses a `subPath` mount, which needs a
+new pod to pick up updated contents. Until the chart change reaches production in a release, restart the existing
+Deployment after applying the Secret:
+
+```bash
+kubectl --context geron -n coins-inventory rollout restart deployment/coins-inventory
+kubectl --context geron -n coins-inventory rollout status deployment/coins-inventory
+```
+
 The production Secret is stored at `.deployment/secrets/coins-inventory.sops.yaml`. Its encrypted `.env.prod`
 contains the Authentik issuer (`https://auth.vasary.org/application/o/coin-inventory/`), client ID
 `coin-inventory`, allowed group `coin-inventory-users`, the client secret matching Authentik's
