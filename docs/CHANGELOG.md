@@ -4,6 +4,22 @@
 All notable changes to this project will be documented in this file.
 <!--- END HEADER -->
 
+## 1.3.0 (2026-12-15)
+
+### Features
+
+* Rebuild coin inventory service on Symfony 8.2 (af92952)
+
+### Chores
+
+* Update cleanup (003b4d9)
+* Cleanup workflow (309a68f)
+* Deploy strategy change (3b9dfb1)
+* Change metadata (c004ee4)
+
+
+---
+
 ## 1.2.6 (2026-08-02)
 
 ### Bug Fixes
