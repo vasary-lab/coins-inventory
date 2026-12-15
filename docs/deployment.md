@@ -53,6 +53,22 @@ It needs only the Redis settings and outbound access to xaus.com. Preview does n
 - `.deployment/chart/` contains the existing Helm chart and preview/production values.
 - `.deployment/argocd/` contains the production/preview ArgoCD resources; `.deployment/secrets/` contains SOPS files.
 
+## GitHub cleanup
+
+`.github/workflows/cleanup.yml` runs daily at 03:17 UTC and can be run manually with `dry_run` on by default.
+Its image job removes tagged GHCR versions whose tags no longer match a live branch, Git tag, or the head of an open
+same-repository PR. Release images remain available for rollback. Untagged multi-platform child manifests are left
+alone. The workflow uses `GITHUB_TOKEN` with `packages: write`; the `coins-inventory` package must grant this
+repository admin access under **Package settings → Manage Actions access** for version deletion.
+
+The run job deletes completed Actions runs older than seven days using `actions: write`. Since it runs daily, an old
+run can remain visible for up to another day. For native seven-day retention of runs, logs and artifacts, a repository
+admin can set **Settings → Actions → General → Artifact and log retention** to `7`, or run:
+
+```bash
+gh api -X PUT repos/vasary-lab/coins-inventory/actions/permissions/artifact-and-log-retention -F days=7
+```
+
 The production Application tracks the newest SemVer Git tag greater than `1.2.6`; changes on `main` alone do not
 sync it. The selected tag supplies the chart and its production values, while `sha-$ARGOCD_APP_REVISION` selects the
 image built from that commit. Until the first matching tag is pushed, ArgoCD cannot resolve the production source.
