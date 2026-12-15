@@ -56,9 +56,10 @@ It needs only the Redis settings and outbound access to xaus.com. Preview does n
 ## GitHub cleanup
 
 `.github/workflows/cleanup.yml` runs daily at 03:17 UTC and can be run manually with `dry_run` on by default.
-Its image job removes tagged GHCR versions whose tags no longer match a live branch, Git tag, or the head of an open
-same-repository PR. Release images remain available for rollback. Untagged multi-platform child manifests are left
-alone. The workflow uses `GITHUB_TOKEN` with `packages: write`; the `coins-inventory` package must grant this
+Its image job removes GHCR versions whose tags no longer match a live branch, Git tag, or the head of an open
+same-repository PR. Release images remain available for rollback. It inspects retained image indexes to protect their
+untagged platform and attestation manifests, then removes unreferenced untagged versions after a 24-hour grace period.
+The workflow uses `GITHUB_TOKEN` with `packages: write`; the `coins-inventory` package must grant this
 repository admin access under **Package settings → Manage Actions access** for version deletion.
 
 The run job deletes completed Actions runs older than seven days using `actions: write`. Since it runs daily, an old

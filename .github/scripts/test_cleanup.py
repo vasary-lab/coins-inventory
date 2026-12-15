@@ -1,5 +1,6 @@
 import unittest
 from datetime import datetime, timezone
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import cleanup
@@ -31,18 +32,46 @@ class CleanupTest(unittest.TestCase):
         self.assertNotIn(f"pr-8-{pull_sha}", keep)
         self.assertNotIn(f"pr-9-{pull_sha}", keep)
 
-    def test_deletes_only_tagged_versions_without_live_refs(self):
+    def test_follows_platform_and_attestation_manifests(self):
+        root = "sha256:" + "a" * 64
+        nested = "sha256:" + "b" * 64
+        platform = "sha256:" + "c" * 64
+        attestation = "sha256:" + "d" * 64
+
+        def fake_inspect(command, **_kwargs):
+            if command[-1].endswith(root):
+                return SimpleNamespace(stdout='{"manifests": ['
+                    f'{{"digest": "{nested}", "mediaType": "application/vnd.oci.image.index.v1+json"}},'
+                    f'{{"digest": "{attestation}", "mediaType": "application/vnd.oci.image.manifest.v1+json"}}'
+                    ']}')
+
+            return SimpleNamespace(stdout='{"manifests": ['
+                f'{{"digest": "{platform}", "mediaType": "application/vnd.oci.image.manifest.v1+json"}}'
+                ']}')
+
+        with patch.object(cleanup.subprocess, "run", side_effect=fake_inspect) as inspect:
+            reachable = cleanup.manifest_children("team/app", {root})
+
+        self.assertEqual({root, nested, platform, attestation}, reachable)
+        self.assertEqual(2, inspect.call_count)
+
+    def test_keeps_referenced_and_recent_untagged_versions(self):
         keep = {"main", "1.3.0", "pr-7-" + "c" * 40}
+        referenced = "sha256:" + "a" * 64
+        orphan = "sha256:" + "b" * 64
+        cutoff = datetime(2026, 12, 15, tzinfo=timezone.utc)
 
-        def version(tags):
-            return {"metadata": {"container": {"tags": tags}}}
+        def version(tags, digest=orphan, created_at="2026-12-14T00:00:00Z"):
+            return {"name": digest, "created_at": created_at, "metadata": {"container": {"tags": tags}}}
 
-        self.assertFalse(cleanup.stale_image(version([]), keep))
-        self.assertFalse(cleanup.stale_image(version(["sha-old", "main"]), keep))
-        self.assertFalse(cleanup.stale_image(version(["latest", "1.3.0"]), keep))
-        self.assertFalse(cleanup.stale_image(version(["pr-7-" + "c" * 40]), keep))
-        self.assertTrue(cleanup.stale_image(version(["pr-6-" + "d" * 40]), keep))
-        self.assertTrue(cleanup.stale_image(version(["sha-old"]), keep))
+        self.assertFalse(cleanup.stale_image(version([], digest=referenced), keep, {referenced}, cutoff))
+        self.assertFalse(cleanup.stale_image(version([], created_at="2026-12-15T00:00:00Z"), keep, set(), cutoff))
+        self.assertFalse(cleanup.stale_image(version(["sha-old", "main"]), keep, set(), cutoff))
+        self.assertFalse(cleanup.stale_image(version(["latest", "1.3.0"]), keep, set(), cutoff))
+        self.assertFalse(cleanup.stale_image(version(["pr-7-" + "c" * 40]), keep, set(), cutoff))
+        self.assertTrue(cleanup.stale_image(version([]), keep, set(), cutoff))
+        self.assertTrue(cleanup.stale_image(version(["pr-6-" + "d" * 40]), keep, set(), cutoff))
+        self.assertTrue(cleanup.stale_image(version(["sha-old"]), keep, set(), cutoff))
 
     def test_deletes_only_completed_runs_older_than_seven_days(self):
         cutoff = datetime(2026, 12, 15, tzinfo=timezone.utc)
