@@ -17,7 +17,7 @@ spec:
           tokenRef:
             secretName: coins-inventory-github
             key: token
-        requeueAfterSeconds: 10
+        requeueAfterSeconds: 120
   template:
     metadata:
       name: coins-inventory-pr-{{.number}}
