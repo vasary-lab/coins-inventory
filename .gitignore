@@ -13,3 +13,4 @@
 src/Infrastructure/Protobuf/Messages
 src/Infrastructure/Protobuf/Meta
 tests/.phpunit.cache
+.token.txt

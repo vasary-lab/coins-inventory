@@ -14,7 +14,10 @@ spec:
         github:
           owner: vasary-lab
           repo: coins-inventory
-        requeueAfterSeconds: 120
+          tokenRef:
+            secretName: coins-inventory-github
+            key: token
+        requeueAfterSeconds: 10
   template:
     metadata:
       name: coins-inventory-pr-{{.number}}
