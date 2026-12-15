@@ -9,7 +9,7 @@ spec:
   project: coins-inventory
   source:
     repoURL: https://github.com/vasary-lab/coins-inventory.git
-    targetRevision: main
+    targetRevision: '>0.0.1'
     path: .deployment/chart
     helm:
       releaseName: coins-inventory

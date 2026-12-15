@@ -53,6 +53,11 @@ It needs only the Redis settings and outbound access to xaus.com. Preview does n
 - `.deployment/chart/` contains the existing Helm chart and preview/production values.
 - `.deployment/argocd/` contains the production/preview ArgoCD resources; `.deployment/secrets/` contains SOPS files.
 
+The production Application tracks the newest SemVer Git tag greater than `1.2.6`; changes on `main` alone do not
+sync it. The selected tag supplies the chart and its production values, while `sha-$ARGOCD_APP_REVISION` selects the
+image built from that commit. Until the first matching tag is pushed, ArgoCD cannot resolve the production source.
+Tag `1.2.6` is excluded because it lacks `values-production.yaml` and the full-SHA image tag.
+
 The QA workflow reports the gate but does not change repository branch-protection settings. Configure QA as
 a required merge check in the hosting service. Existing image publishing remains independent of QA workflow
 completion; deploying or changing that policy is a separate action.
@@ -82,8 +87,9 @@ A release is made from GitHub and goes through a pull request; nothing lands on 
    opens the pull request **`chore(release): X.Y.Z`** whose body is the notes of the version.
 3. **Merge it as a squash with the title kept.** `.github/workflows/tag-release.yml` sees the `chore(release): ` commit
    on `main`, tags it `X.Y.Z` and creates the GitHub Release from the matching section of `docs/CHANGELOG.md`.
-4. The tag starts `publish.yml`, which builds and pushes the image `X.Y.Z` to ghcr. Rolling it out (the image tag in
-   the production values, ArgoCD) stays a separate, deliberate step.
+4. The tag starts `publish.yml`, which builds and pushes the image `X.Y.Z` and `sha-<commit>` to ghcr. ArgoCD then
+   automatically syncs production from the newest matching Git tag. The image build and sync are independent, so
+   the pod may wait for the image if ArgoCD syncs first.
 
 `RELEASE_TOKEN` must exist as a repository secret: a personal access token with write access to contents and pull
 requests. The built-in `GITHUB_TOKEN` is not enough, because a tag it pushes starts no other workflow. Only commits
