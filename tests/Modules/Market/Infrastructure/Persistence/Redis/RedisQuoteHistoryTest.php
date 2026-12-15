@@ -72,7 +72,7 @@ final class RedisQuoteHistoryTest extends RedisWebTestCase
     #[Test]
     public function anUnreadableQuoteIsReported(): void
     {
-        // phpcs:ignore Kruu.Functions.RequireNamedArguments -- Predis commands are __call magic: names would arrive as array keys
+        // phpcs:ignore CoinInventory.Functions.RequireNamedArguments -- Predis commands are __call magic: names would arrive as array keys
         $this->redis()->zadd('market:quotes', ['{"id": "broken"}' => 1]);
 
         $this->expectException(\UnexpectedValueException::class);

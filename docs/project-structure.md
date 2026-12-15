@@ -11,7 +11,7 @@
 | `bin/` | Symfony console, PHPUnit and release (`bin/release.php`) entry points |
 | `config/` | Framework/DI/routes; test services select Redis database 1 |
 | `docs/` | Human documentation, release history and existing project page; `docs/modules/` per module |
-| `qa/` | PHPCS, Deptrac, PHPArkitect, PHPStan configs, coverage threshold and custom `PhpCs/Kruu` sniffs |
+| `qa/` | PHPCS, Deptrac, PHPArkitect, PHPStan configs, coverage threshold and custom `PhpCs/CoinInventory` sniffs |
 | `src/Kernel.php` | The kernel; imports each module's `Infrastructure/Symfony/*.yaml` |
 | `src/Modules/` | Business modules: Inventory, Market (see below) |
 | `src/Shared/` | `Id`, `IdGenerator`, `Money`, `CurrencyMismatch`, `Karat`, `Version`, `ConcurrencyConflict`, UUID v7 generator, Redis sessions, health checks, the menu contract (`Presentation/Navigation*`) |

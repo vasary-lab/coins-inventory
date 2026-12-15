@@ -36,7 +36,7 @@ final readonly class RedisPlacementLog implements PlacementLog
 
     public function remember(string $requestId, Id $id): void
     {
-        // phpcs:ignore Kruu.Functions.RequireNamedArguments -- Predis commands are __call magic: names would arrive as array keys
+        // phpcs:ignore CoinInventory.Functions.RequireNamedArguments -- Predis commands are __call magic: names would arrive as array keys
         $this->client->set(self::key($requestId), (string)$id, 'EX', self::KEPT_SECONDS);
     }
 

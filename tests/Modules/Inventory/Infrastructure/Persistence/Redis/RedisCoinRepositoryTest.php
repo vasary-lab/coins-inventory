@@ -82,7 +82,7 @@ final class RedisCoinRepositoryTest extends RedisWebTestCase
             . '"purchase_price":"1900.00","purchase_currency":"EUR","metal":"gold","weight":31.1,"purity":99.99,'
             . '"nominal":50,"country":"australia","year":2022,"purchase_date":"2023-10-20T09:45:00+02:00",'
             . '"created_at":"2025-02-01T10:00:00+00:00"}';
-        // phpcs:ignore Kruu.Functions.RequireNamedArguments -- Predis commands are __call magic: names would arrive as array keys
+        // phpcs:ignore CoinInventory.Functions.RequireNamedArguments -- Predis commands are __call magic: names would arrive as array keys
         $this->redis()->set('coin:' . CoinFixture::MAPLE_LEAF, $legacy);
         $loaded = $this->repository()->get(CoinFixture::mapleLeaf()->id);
         self::assertNotNull($loaded);
@@ -104,7 +104,7 @@ final class RedisCoinRepositoryTest extends RedisWebTestCase
     public function seesOnlyCoins(): void
     {
         $this->repository()->save(CoinFixture::mapleLeaf());
-        // phpcs:ignore Kruu.Functions.RequireNamedArguments -- Predis commands are __call magic: names would arrive as array keys
+        // phpcs:ignore CoinInventory.Functions.RequireNamedArguments -- Predis commands are __call magic: names would arrive as array keys
         $this->redis()->set('lock:something', 'x');
 
         self::assertCount(1, $this->repository()->all());
@@ -113,7 +113,7 @@ final class RedisCoinRepositoryTest extends RedisWebTestCase
     #[Test]
     public function anUnreadableCoinIsReportedNotSkipped(): void
     {
-        // phpcs:ignore Kruu.Functions.RequireNamedArguments -- Predis commands are __call magic: names would arrive as array keys
+        // phpcs:ignore CoinInventory.Functions.RequireNamedArguments -- Predis commands are __call magic: names would arrive as array keys
         $this->redis()->set('coin:' . CoinFixture::EAGLE, '{"id": "broken"}');
 
         $this->expectException(\UnexpectedValueException::class);

@@ -48,9 +48,9 @@ final readonly class RedisQuoteHistory implements QuoteHistory
             \JSON_THROW_ON_ERROR | \JSON_PRESERVE_ZERO_FRACTION | \JSON_UNESCAPED_UNICODE,
         );
 
-        // phpcs:ignore Kruu.Functions.RequireNamedArguments -- Predis commands are __call magic: names would arrive as array keys
+        // phpcs:ignore CoinInventory.Functions.RequireNamedArguments -- Predis commands are __call magic: names would arrive as array keys
         $this->client->zadd(self::KEY, [$member => self::score($quote->requestedAt)]);
-        // phpcs:ignore Kruu.Functions.RequireNamedArguments -- Predis commands are __call magic: names would arrive as array keys
+        // phpcs:ignore CoinInventory.Functions.RequireNamedArguments -- Predis commands are __call magic: names would arrive as array keys
         $this->client->zremrangebyscore(self::KEY, '-inf', '(' . self::score($quote->requestedAt->modify('-' . self::RETENTION)));
     }
 
@@ -64,7 +64,7 @@ final readonly class RedisQuoteHistory implements QuoteHistory
             return [];
         }
 
-        // phpcs:ignore Kruu.Functions.RequireNamedArguments -- Predis commands are __call magic: names would arrive as array keys
+        // phpcs:ignore CoinInventory.Functions.RequireNamedArguments -- Predis commands are __call magic: names would arrive as array keys
         $members = $this->client->zrevrange(self::KEY, $offset, $offset + $limit - 1);
 
         return \array_map(self::quote(...), self::strings($members));

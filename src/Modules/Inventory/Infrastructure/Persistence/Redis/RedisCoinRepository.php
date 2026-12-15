@@ -62,7 +62,7 @@ final readonly class RedisCoinRepository implements CoinRepository
     public function save(Coin $coin): void
     {
         $json = $this->document->encode(coin: $coin, version: $coin->version->next());
-        // phpcs:ignore Kruu.Functions.RequireNamedArguments -- Predis commands are __call magic: names would arrive as array keys
+        // phpcs:ignore CoinInventory.Functions.RequireNamedArguments -- Predis commands are __call magic: names would arrive as array keys
         $written = $this->client->eval(self::SAVE, 1, self::KEY . $coin->id, (string)$coin->version->value, $json);
 
         if (1 !== $written) {
@@ -108,7 +108,7 @@ final readonly class RedisCoinRepository implements CoinRepository
      */
     public function remove(Coin $coin): void
     {
-        // phpcs:ignore Kruu.Functions.RequireNamedArguments -- Predis commands are __call magic: names would arrive as array keys
+        // phpcs:ignore CoinInventory.Functions.RequireNamedArguments -- Predis commands are __call magic: names would arrive as array keys
         $removed = $this->client->eval(self::REMOVE, 1, self::KEY . $coin->id, (string)$coin->version->value);
 
         if (1 !== $removed) {
@@ -129,7 +129,7 @@ final readonly class RedisCoinRepository implements CoinRepository
 
         do {
             /** @var array{0: string, 1: list<string>} $page */
-            // phpcs:ignore Kruu.Functions.RequireNamedArguments -- Predis commands are __call magic: names would arrive as array keys
+            // phpcs:ignore CoinInventory.Functions.RequireNamedArguments -- Predis commands are __call magic: names would arrive as array keys
             $page = $this->client->scan($cursor, ['MATCH' => $prefix . self::KEY . '*', 'COUNT' => self::SCAN_BATCH]);
             [$cursor, $found] = $page;
 

@@ -59,6 +59,6 @@ final class RequireNamedArgumentsSniffTest extends SniffTestCase
     #[DataProvider('calls')]
     public function reportsTheExpectedLines(string $code, array $expectedLines): void
     {
-        self::assertSame($expectedLines, $this->errorLines(sniff: 'Kruu.Functions.RequireNamedArguments', code: $code));
+        self::assertSame($expectedLines, $this->errorLines(sniff: 'CoinInventory.Functions.RequireNamedArguments', code: $code));
     }
 }

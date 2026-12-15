@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\Test;
 
 final class MultiLineDocCommentSniffTest extends SniffTestCase
 {
-    private const string SNIFF = 'Kruu.Commenting.MultiLineDocComment';
+    private const string SNIFF = 'CoinInventory.Commenting.MultiLineDocComment';
 
     private const string METHOD = "final class Thing\n{\n    /** @throws \\LogicException */\n"
         . "    public function go(): void\n    {\n    }\n}";

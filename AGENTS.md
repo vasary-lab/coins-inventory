@@ -1,7 +1,7 @@
 # Project instructions
 
 Symfony 8.2 coin inventory service. PHP and Composer run inside Docker/FrankenPHP.
-Engineering reference: `kruu-monolith-concept`; the rules needed here are recorded locally in `docs/`.
+Engineering rules for this service are recorded locally in `docs/`.
 Read `docs/architecture.md`, `docs/project-structure.md` and `docs/code-style.md` before PHP changes.
 Read `docs/local-development.md` and `docs/deployment.md` before Docker changes.
 Update documentation in the same change when behavior or structure changes.
@@ -48,8 +48,8 @@ Preserve existing uncommitted changes. A UI (Twig, AssetMapper, Tailwind, Symfon
 
 ## Code style
 
-PSR-12 plus Slevomat and the five custom `Kruu` sniffs in `qa/PhpCs`; `qa/phpcs.xml.dist` matches the
-reference ruleset. Lines up to 160 characters. `declare(strict_types=1)`, final or abstract classes, a fixed
+PSR-12 plus Slevomat and the five custom `CoinInventory` sniffs in `qa/PhpCs`; `qa/phpcs.xml.dist` defines the
+project ruleset. Lines up to 160 characters. `declare(strict_types=1)`, final or abstract classes, a fixed
 class member order, Yoda comparisons, `===`/`!==`, early exit instead of `else`, precise array types
 (`list<string>`, never `string[]`), sorted imports, constructor property promotion, trailing commas in multiline
 lists and `(int)$value` casts. Global classes, functions and constants are fully qualified, never imported.

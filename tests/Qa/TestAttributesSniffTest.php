@@ -79,7 +79,7 @@ final class TestAttributesSniffTest extends SniffTestCase
     }
 
     /**
-     * "Kruu.Testing.TestAttributes.TestPrefix" => "TestPrefix"
+     * "CoinInventory.Testing.TestAttributes.TestPrefix" => "TestPrefix"
      */
     private static function errorCode(string $source): string
     {
@@ -95,7 +95,7 @@ final class TestAttributesSniffTest extends SniffTestCase
     {
         return \array_map(
             static fn (array $message): string => $message['line'] . ' ' . self::errorCode($message['source']),
-            $this->messages(sniff: 'Kruu.Testing.TestAttributes', code: $code),
+            $this->messages(sniff: 'CoinInventory.Testing.TestAttributes', code: $code),
         );
     }
 }

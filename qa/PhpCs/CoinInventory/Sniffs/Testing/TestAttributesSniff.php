@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Kruu\Sniffs\Testing;
+namespace CoinInventory\Sniffs\Testing;
 
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;

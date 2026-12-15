@@ -33,6 +33,6 @@ final class MethodChainSplitSniffTest extends SniffTestCase
     #[DataProvider('chains')]
     public function reportsTheExpectedLines(string $code, array $expectedLines): void
     {
-        self::assertSame($expectedLines, $this->errorLines(sniff: 'Kruu.Formatting.MethodChainSplit', code: $code));
+        self::assertSame($expectedLines, $this->errorLines(sniff: 'CoinInventory.Formatting.MethodChainSplit', code: $code));
     }
 }
