@@ -24,9 +24,13 @@ is created inside the image. No Messenger worker image is needed until messaging
 Production requires `APP_SECRET`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and for sign-in and the API
 `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_ALLOWED_GROUP`, `API_KEY` (see
 [identity](modules/identity.md#configuration)). `TRUSTED_PROXIES` is optional. In production they are in the
-`coins-inventory-config` secret (`.env.prod`); preview lists them in `env` of `.deployment/chart/values-preview.yaml` as
-placeholders (`change-me`) to replace with a preview-only Authentik application and key. Without them the container
-starts but nobody can sign in and every API call is refused.
+`coins-inventory-config` secret (`.env.prod`); preview mounts a Secret of the same name the same way
+(`volumes` in `.deployment/chart/values-preview.yaml`), encrypted in `.deployment/secrets/coins-inventory-preview.sops.yaml`.
+Preview runs in its own namespace `coins-inventory-pr-<number>`, so that Secret must exist there (the mount is not
+optional, the pod waits for it); nothing in this repository copies it. Besides the sign-in settings it holds
+`APP_SECRET`, `DB_HOST`, `DB_PORT` and `DB_USER`. Preview's `env` keeps only `APP_DEBUG` and `DB_PASSWORD`, which is
+read from the Redis Secret `coins-inventory-redis-auth` that the chart creates and the Redis operator uses. Without the
+variables the container starts but nobody can sign in and every API call is refused.
 `APP_ENV=prod`, `APP_DEBUG=0` and HTTP serving on port 80 are image defaults.
 Logs go to stderr (Symfony JSON logging); health probes use `/api/maintenance/health`.
 Podman defaults to OCI output and warns that Docker HEALTHCHECK metadata is omitted. Docker-built
