@@ -4,30 +4,22 @@ image:
   pullPolicy: IfNotPresent
 
 env:
-  - name: APP_ENV
-    value: prod
-  - name: APP_SECRET
-    value: coins-inventory-preview
-  - name: DB_HOST
-    value: coins-inventory-redis
-  - name: DB_PORT
-    value: "6379"
-  - name: DB_USER
-    value: default
   - name: DB_PASSWORD
-    value: coins-inventory-preview
-  # Sign-in and the API. The values below are placeholders: put the real Authentik application and a long random key
-  # here (preview values are plain text, so use a preview-only application and key, never the production ones).
-  - name: OIDC_ISSUER
-    value: https://auth.example.com/application/o/coins-inventory-preview/
-  - name: OIDC_CLIENT_ID
-    value: change-me
-  - name: OIDC_CLIENT_SECRET
-    value: change-me
-  - name: OIDC_ALLOWED_GROUP
-    value: coins-inventory
-  - name: API_KEY
-    value: change-me-to-a-long-random-string
+    valueFrom:
+      secretKeyRef:
+        name: coins-inventory-config
+        key: REDIS_PASSWORD
+volumes:
+  - name: preview-config
+    secret:
+      secretName: coins-inventory-config
+      optional: false
+
+volumeMounts:
+  - name: preview-config
+    mountPath: /app/.env.prod
+    subPath: .env.prod
+    readOnly: true
 
 ingress:
   enabled: true
@@ -54,7 +46,10 @@ redis:
   enabled: true
   nameOverride: coins-inventory-redis
   secret:
-    create: true
-    password: coins-inventory-preview
+    existingSecret: coins-inventory-config
   storage:
+    keepAfterDelete: false
     size: 256Mi
+
+sopsSecret:
+    file: secrets/coins-inventory-preview.sops.yaml

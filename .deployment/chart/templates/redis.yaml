@@ -17,6 +17,7 @@ spec:
     service:
       serviceType: ClusterIP
   storage:
+    keepAfterDelete: {{ .Values.redis.storage.keepAfterDelete }}
     volumeClaimTemplate:
       spec:
         storageClassName: {{ .Values.redis.storage.storageClassName }}

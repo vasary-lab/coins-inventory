@@ -57,14 +57,11 @@ autoscaling:
   targetCPUUtilizationPercentage: 80
   targetMemoryUtilizationPercentage: 80
 
-# Records the metal prices in the quote history on a schedule (php bin/console market:record-quote). It runs the
-# application image with the same env, volumes and secrets as the application, and needs only the Redis settings.
 quoteRecorder:
   enabled: false
   schedule: "0 * * * *"
   currencies:
     - EUR
-  # Metals to ask for; empty means every metal the application knows.
   metals: []
   startingDeadlineSeconds: 600
   activeDeadlineSeconds: 300
@@ -77,8 +74,6 @@ quoteRecorder:
     limits:
       memory: 256Mi
 
-# Loads the prepared coin collection after every ArgoCD sync (php bin/console inventory:restore), for preview
-# environments. It replaces the stored coins, so never enable it in production.
 seed:
   enabled: false
   backoffLimit: 3
@@ -90,6 +85,10 @@ seed:
       memory: 128Mi
     limits:
       memory: 256Mi
+
+sopsSecret:
+  enabled: true
+  file: ""
 
 volumes: []
 
@@ -107,10 +106,8 @@ redis:
     tag: v7.4.11
     pullPolicy: IfNotPresent
   secret:
-    create: false
     existingSecret: ""
     key: REDIS_PASSWORD
-    password: ""
   resources:
     requests:
       cpu: 50m
@@ -118,7 +115,8 @@ redis:
     limits:
       memory: 512Mi
   storage:
+    keepAfterDelete: true
     storageClassName: local-path
     accessModes:
       - ReadWriteOnce
-    size: 1Gi
+    size: 256Mi

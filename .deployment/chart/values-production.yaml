@@ -6,6 +6,13 @@ image:
 deploymentAnnotations:
   secret.reloader.stakater.com/reload: coins-inventory-config
 
+env:
+  - name: DB_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: coins-inventory-config
+        key: REDIS_PASSWORD
+
 volumes:
   - name: prod-config
     secret:
@@ -46,10 +53,16 @@ resources:
     cpu: 100m
     memory: 128Mi
   limits:
-    memory: 512Mi
+    memory: 256Mi
 
 redis:
   enabled: true
   nameOverride: coins-inventory-redis
   secret:
     existingSecret: coins-inventory-config
+  storage:
+    keepAfterDelete: true
+    size: 256Mi
+
+sopsSecret:
+    file: secrets/coins-inventory-production.sops.yaml

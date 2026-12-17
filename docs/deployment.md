@@ -21,16 +21,44 @@ Git/IDE state, tests, QA, docs, deployment tooling, `bin/release.php`, `assets/v
 build context. Symfony's empty `.env` stub
 is created inside the image. No Messenger worker image is needed until messaging is implemented.
 
-Production requires `APP_SECRET`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and for sign-in and the API
+Production requires `APP_SECRET`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` (production's `env` reads it from the
+`REDIS_PASSWORD` key of `coins-inventory-config`, so a `DB_PASSWORD` in `.env.prod` is ignored), and for sign-in and the API
 `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_ALLOWED_GROUP`, `API_KEY` (see
 [identity](modules/identity.md#configuration)). `TRUSTED_PROXIES` is optional. In production they are in the
-`coins-inventory-config` secret (`.env.prod`); preview lists them in `env` of `.deployment/chart/values-preview.yaml` as
-placeholders (`change-me`) to replace with a preview-only Authentik application and key. Without them the container
-starts but nobody can sign in and every API call is refused.
+`coins-inventory-config` secret (`.env.prod`); preview mounts a Secret of the same name the same way
+(`volumes` in `.deployment/chart/values-preview.yaml`).
+Preview runs in its own namespace `coins-inventory-pr-<number>`, so that Secret must exist there (the mount is not
+optional, the pod waits for it); the chart creates it from a SOPS-encrypted resource (see "Preview Secret delivery"). Besides
+the sign-in settings it holds `APP_SECRET`, `DB_HOST`, `DB_PORT` and `DB_USER`. The Redis password has one source in
+both environments: the `REDIS_PASSWORD` key of `coins-inventory-config`. The Redis operator reads it through
+`redis.secret.existingSecret` and the application through `DB_PASSWORD` in `env`; the chart creates no Redis Secret and
+`redis.enabled` without `existingSecret` fails the render. Preview's `env` keeps only `APP_DEBUG` and `DB_PASSWORD`. Without the
+variables the container starts but nobody can sign in and every API call is refused.
 `APP_ENV=prod`, `APP_DEBUG=0` and HTTP serving on port 80 are image defaults.
 Logs go to stderr (Symfony JSON logging); health probes use `/api/maintenance/health`.
 Podman defaults to OCI output and warns that Docker HEALTHCHECK metadata is omitted. Docker-built
 images retain it; the existing Kubernetes HTTP probes are independent of image HEALTHCHECK metadata.
+
+### Preview Secret delivery (SOPS)
+
+`.deployment/chart/templates/sops-secret.yaml` renders a SOPS-encrypted `SopsSecret`
+(isindir/sops-secrets-operator) from the chart file named by `sopsSecret.file`, so each preview namespace gets
+`coins-inventory-config` from Git. The operator decrypts the resource in the cluster with an age key that exists only
+there; nothing is decrypted in CI or in the Argo CD repo-server. The file is emitted unchanged, because SOPS checks a
+MAC over the whole document. It is off by default (`sopsSecret.enabled`), and turning it on without the file fails the
+render by design.
+
+The cluster must provide, outside this repository: the operator with its CRD, the age private key, and an Argo CD
+project that allows the `SopsSecret` kind (`SkipDryRunOnMissingResource` is already set on the previews).
+The age recipients in `.deployment/.sops.yaml` correspond to the two identities stored in
+`geron/helm/secrets/sops-age-key.sops.yaml`; both identities can decrypt the inventory secret files.
+
+The chart includes `.deployment/chart/secrets/coins-inventory-preview.sops.yaml` and
+`.deployment/chart/secrets/coins-inventory-production.sops.yaml`. Both are `SopsSecret` resources
+(`apiVersion: isindir.github.com/v1alpha3`) named `coins-inventory-config`, with a `secretTemplates` entry that
+creates a Secret of the same name containing `REDIS_PASSWORD` and `.env.prod`. The corresponding values files set
+`sopsSecret.file` to paths relative to the chart. `.deployment/.sops.yaml` holds the encryption rules; `sops` finds it
+from `.deployment/`, or pass `--config .deployment/.sops.yaml` from elsewhere.
 
 ## Quote recorder
 
@@ -61,7 +89,8 @@ Service nor the Deployment selects.
   Each PR uses `https://pr-<number>-preview-coin-inventory.vasary.org` for its ingress host and TLS certificate.
 - `static.yml` publishes the Helm chart repository and existing `docs/index.html` / changelog on tags.
 - `.deployment/chart/` contains the existing Helm chart and preview/production values.
-- `.deployment/argocd/` contains the production/preview ArgoCD resources; `.deployment/secrets/` contains SOPS files.
+- `.deployment/argocd/` contains the production/preview ArgoCD resources, with its encrypted GitHub token in `argocd/secrets/`; chart secrets live in `.deployment/chart/secrets/`.
+  Apply or update the Argo CD token separately with `make deploy-argocd-github-secret` (Kubernetes context `geron`).
 
 ## GitHub cleanup
 
