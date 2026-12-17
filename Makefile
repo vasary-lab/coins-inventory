@@ -48,10 +48,13 @@ endef
 
 .DEFAULT_GOAL := help
 .PHONY: help init up down restart build ps logs sh console composer test-db test-cache test coverage tailwind tailwind-watch \
-	cs cs-fix deptrac arch stan qa xdebug-on xdebug-off image image-check push
+	cs cs-fix deptrac arch stan qa xdebug-on xdebug-off image image-check push deploy-argocd-github-secret
 
 help: ## Show available commands
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
+
+deploy-argocd-github-secret: ## Decrypt and apply the GitHub PAT for the Argo CD preview ApplicationSet
+	@bash -o pipefail -c 'sops -d .deployment/argocd/secrets/argocd-github.sops.yaml | kubectl --context geron apply -f -'
 
 .env.local:
 	cp .docker/.env.local.example .env.local

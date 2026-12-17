@@ -53,13 +53,12 @@ project that allows the `SopsSecret` kind (`SkipDryRunOnMissingResource` is alre
 The age recipients in `.deployment/.sops.yaml` correspond to the two identities stored in
 `geron/helm/secrets/sops-age-key.sops.yaml`; both identities can decrypt the inventory secret files.
 
-The encrypted file is `.deployment/chart/secrets/preview.sops.yaml`: a `SopsSecret`
-(`apiVersion: isindir.github.com/v1alpha3`) named `coins-inventory-config` whose `spec.secretTemplates[0]` has
-`name: coins-inventory-config` and `stringData` with `REDIS_PASSWORD` and `.env.prod`. `.deployment/.sops.yaml` holds
-the encryption rules; `sops` finds it from `.deployment/`, or pass `--config .deployment/.sops.yaml` from elsewhere.
-Enable it by adding `sopsSecret: {enabled: true, file: secrets/preview.sops.yaml}` to `values-preview.yaml`, in the
-same change that adds the file. The old `.deployment/secrets/coins-inventory-preview.sops.yaml` can then be deleted.
-Production still uses the manual flow below.
+The chart includes `.deployment/chart/secrets/coins-inventory-preview.sops.yaml` and
+`.deployment/chart/secrets/coins-inventory-production.sops.yaml`. Both are `SopsSecret` resources
+(`apiVersion: isindir.github.com/v1alpha3`) named `coins-inventory-config`, with a `secretTemplates` entry that
+creates a Secret of the same name containing `REDIS_PASSWORD` and `.env.prod`. The corresponding values files set
+`sopsSecret.file` to paths relative to the chart. `.deployment/.sops.yaml` holds the encryption rules; `sops` finds it
+from `.deployment/`, or pass `--config .deployment/.sops.yaml` from elsewhere.
 
 ## Quote recorder
 
@@ -90,7 +89,8 @@ Service nor the Deployment selects.
   Each PR uses `https://pr-<number>-preview-coin-inventory.vasary.org` for its ingress host and TLS certificate.
 - `static.yml` publishes the Helm chart repository and existing `docs/index.html` / changelog on tags.
 - `.deployment/chart/` contains the existing Helm chart and preview/production values.
-- `.deployment/argocd/` contains the production/preview ArgoCD resources; `.deployment/secrets/` contains SOPS files.
+- `.deployment/argocd/` contains the production/preview ArgoCD resources, with its encrypted GitHub token in `argocd/secrets/`; chart secrets live in `.deployment/chart/secrets/`.
+  Apply or update the Argo CD token separately with `make deploy-argocd-github-secret` (Kubernetes context `geron`).
 
 ## GitHub cleanup
 

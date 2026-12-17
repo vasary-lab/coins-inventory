@@ -7,7 +7,7 @@
 | `.docker/` | Dockerfile, Compose, Podman override, PHP settings and env templates |
 | `.github/workflows/` | QA, production/preview image publishing and Helm repository publishing |
 | `.deployment/chart/` | Existing Helm chart; `.deployment/repository/` holds generated chart packages |
-| `.deployment/argocd/`, `.deployment/secrets/` | ArgoCD manifests and SOPS-encrypted deployment secrets |
+| `.deployment/argocd/`, `.deployment/argocd/secrets/`, `.deployment/chart/secrets/` | ArgoCD manifests, its SOPS-encrypted GitHub token, and encrypted application secrets |
 | `bin/` | Symfony console, PHPUnit and release (`bin/release.php`) entry points |
 | `config/` | Framework/DI/routes; test services select Redis database 1 |
 | `docs/` | Human documentation, release history and existing project page; `docs/modules/` per module |
