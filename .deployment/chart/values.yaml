@@ -77,6 +77,20 @@ quoteRecorder:
     limits:
       memory: 256Mi
 
+# Loads the prepared coin collection after every ArgoCD sync (php bin/console inventory:restore), for preview
+# environments. It replaces the stored coins, so never enable it in production.
+seed:
+  enabled: false
+  backoffLimit: 3
+  activeDeadlineSeconds: 300
+  ttlSecondsAfterFinished: 3600
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
+
 volumes: []
 
 volumeMounts: []
