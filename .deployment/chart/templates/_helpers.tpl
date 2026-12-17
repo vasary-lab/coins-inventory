@@ -13,10 +13,10 @@ Create the Redis resource name.
 {{- end }}
 
 {{/*
-Return the Secret used by Redis.
+Return the Secret used by Redis and by the application. The chart never creates it: the password has one source.
 */}}
 {{- define "chart.redisSecretName" -}}
-{{- default (printf "%s-redis" (include "chart.fullname" .)) .Values.redis.secret.existingSecret }}
+{{- required "redis.secret.existingSecret is required when redis.enabled is true" .Values.redis.secret.existingSecret }}
 {{- end }}
 
 {{/*

@@ -26,16 +26,38 @@ Production requires `APP_SECRET`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`
 `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_ALLOWED_GROUP`, `API_KEY` (see
 [identity](modules/identity.md#configuration)). `TRUSTED_PROXIES` is optional. In production they are in the
 `coins-inventory-config` secret (`.env.prod`); preview mounts a Secret of the same name the same way
-(`volumes` in `.deployment/chart/values-preview.yaml`), encrypted in `.deployment/secrets/coins-inventory-preview.sops.yaml`.
+(`volumes` in `.deployment/chart/values-preview.yaml`).
 Preview runs in its own namespace `coins-inventory-pr-<number>`, so that Secret must exist there (the mount is not
-optional, the pod waits for it); nothing in this repository copies it. Besides the sign-in settings it holds
-`APP_SECRET`, `DB_HOST`, `DB_PORT` and `DB_USER`. Preview's `env` keeps only `APP_DEBUG` and `DB_PASSWORD`, which is
-read from the Redis Secret `coins-inventory-redis-auth` that the chart creates and the Redis operator uses. Without the
+optional, the pod waits for it); the chart creates it from a SOPS-encrypted resource (see "Preview Secret delivery"). Besides
+the sign-in settings it holds `APP_SECRET`, `DB_HOST`, `DB_PORT` and `DB_USER`. The Redis password has one source in
+both environments: the `REDIS_PASSWORD` key of `coins-inventory-config`. The Redis operator reads it through
+`redis.secret.existingSecret` and the application through `DB_PASSWORD` in `env`; the chart creates no Redis Secret and
+`redis.enabled` without `existingSecret` fails the render. Preview's `env` keeps only `APP_DEBUG` and `DB_PASSWORD`. Without the
 variables the container starts but nobody can sign in and every API call is refused.
 `APP_ENV=prod`, `APP_DEBUG=0` and HTTP serving on port 80 are image defaults.
 Logs go to stderr (Symfony JSON logging); health probes use `/api/maintenance/health`.
 Podman defaults to OCI output and warns that Docker HEALTHCHECK metadata is omitted. Docker-built
 images retain it; the existing Kubernetes HTTP probes are independent of image HEALTHCHECK metadata.
+
+### Preview Secret delivery (SOPS)
+
+`.deployment/chart/templates/sops-secret.yaml` renders a SOPS-encrypted `SopsSecret`
+(isindir/sops-secrets-operator) from the chart file named by `sopsSecret.file`, so each preview namespace gets
+`coins-inventory-config` from Git. The operator decrypts the resource in the cluster with an age key that exists only
+there; nothing is decrypted in CI or in the Argo CD repo-server. The file is emitted unchanged, because SOPS checks a
+MAC over the whole document. It is off by default (`sopsSecret.enabled`), and turning it on without the file fails the
+render by design.
+
+The cluster must provide, outside this repository: the operator with its CRD, the age private key, and an Argo CD
+project that allows the `SopsSecret` kind (`SkipDryRunOnMissingResource` is already set on the previews).
+
+The encrypted file is `.deployment/chart/secrets/preview.sops.yaml`: a `SopsSecret`
+(`apiVersion: isindir.github.com/v1alpha3`) named `coins-inventory-config` whose `spec.secretTemplates[0]` has
+`name: coins-inventory-config` and `stringData` with `REDIS_PASSWORD` and `.env.prod`. `.deployment/.sops.yaml` holds
+the encryption rules; `sops` finds it from `.deployment/`, or pass `--config .deployment/.sops.yaml` from elsewhere.
+Enable it by adding `sopsSecret: {enabled: true, file: secrets/preview.sops.yaml}` to `values-preview.yaml`, in the
+same change that adds the file. The old `.deployment/secrets/coins-inventory-preview.sops.yaml` can then be deleted.
+Production still uses the manual flow below.
 
 ## Quote recorder
 

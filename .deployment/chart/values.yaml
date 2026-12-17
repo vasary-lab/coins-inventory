@@ -86,6 +86,10 @@ seed:
     limits:
       memory: 256Mi
 
+sopsSecret:
+  enabled: false
+  file: ""
+
 volumes: []
 
 volumeMounts: []
@@ -102,10 +106,8 @@ redis:
     tag: v7.4.11
     pullPolicy: IfNotPresent
   secret:
-    create: false
     existingSecret: ""
     key: REDIS_PASSWORD
-    password: ""
   resources:
     requests:
       cpu: 50m

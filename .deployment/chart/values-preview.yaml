@@ -7,7 +7,7 @@ env:
   - name: DB_PASSWORD
     valueFrom:
       secretKeyRef:
-        name: coins-inventory-redis-auth
+        name: coins-inventory-config
         key: REDIS_PASSWORD
 volumes:
   - name: preview-config
@@ -46,9 +46,7 @@ redis:
   enabled: true
   nameOverride: coins-inventory-redis
   secret:
-    create: true
-    existingSecret: coins-inventory-redis-auth
-    password: coins-inventory-preview
+    existingSecret: coins-inventory-config
   storage:
     keepAfterDelete: false
     size: 256Mi

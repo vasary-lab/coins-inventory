@@ -1,0 +1,9 @@
+# Rules for `sops --encrypt` and `sops updatekeys` for files under .deployment/. Paths are relative to this file.
+# Only the values under data/stringData are encrypted; names and annotations stay readable in review.
+creation_rules:
+  - path_regex: ^chart/secrets/.*\.sops\.yaml$
+    encrypted_regex: ^(data|stringData)$
+    age: age1x03lwvqa0ped3wgmmrg9yaph6e7ljvs4ztnqkm62wfccwpjm7vjsptkkfl
+  - path_regex: ^secrets/.*\.sops\.yaml$
+    encrypted_regex: ^(data|stringData)$
+    age: age1x03lwvqa0ped3wgmmrg9yaph6e7ljvs4ztnqkm62wfccwpjm7vjsptkkfl
