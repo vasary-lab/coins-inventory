@@ -63,3 +63,6 @@ redis:
   storage:
     keepAfterDelete: true
     size: 256Mi
+
+sopsSecret:
+    file: secrets/coins-inventory-production.sops.yaml

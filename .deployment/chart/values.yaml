@@ -87,7 +87,7 @@ seed:
       memory: 256Mi
 
 sopsSecret:
-  enabled: false
+  enabled: true
   file: ""
 
 volumes: []
