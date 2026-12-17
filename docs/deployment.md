@@ -50,6 +50,8 @@ render by design.
 
 The cluster must provide, outside this repository: the operator with its CRD, the age private key, and an Argo CD
 project that allows the `SopsSecret` kind (`SkipDryRunOnMissingResource` is already set on the previews).
+The age recipients in `.deployment/.sops.yaml` correspond to the two identities stored in
+`geron/helm/secrets/sops-age-key.sops.yaml`; both identities can decrypt the inventory secret files.
 
 The encrypted file is `.deployment/chart/secrets/preview.sops.yaml`: a `SopsSecret`
 (`apiVersion: isindir.github.com/v1alpha3`) named `coins-inventory-config` whose `spec.secretTemplates[0]` has

@@ -3,7 +3,7 @@
 creation_rules:
   - path_regex: ^chart/secrets/.*\.sops\.yaml$
     encrypted_regex: ^(data|stringData)$
-    age: age1x03lwvqa0ped3wgmmrg9yaph6e7ljvs4ztnqkm62wfccwpjm7vjsptkkfl
+    age: age1cjnups49q92jhlytj6lxa6ustclrrlulzsjxnxruedpl9ndqmuzq8zr5wl,age19phxkd4tcp7r2k9clazhr6xe5uc5lj92xh24f6d85seatvzcm9eslw69s4
   - path_regex: ^secrets/.*\.sops\.yaml$
     encrypted_regex: ^(data|stringData)$
-    age: age1x03lwvqa0ped3wgmmrg9yaph6e7ljvs4ztnqkm62wfccwpjm7vjsptkkfl
+    age: age1cjnups49q92jhlytj6lxa6ustclrrlulzsjxnxruedpl9ndqmuzq8zr5wl,age19phxkd4tcp7r2k9clazhr6xe5uc5lj92xh24f6d85seatvzcm9eslw69s4

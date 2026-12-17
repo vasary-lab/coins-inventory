@@ -3,6 +3,8 @@
 /.env.*.local
 /.env.infrastructure.local
 /.env.prod
+/.deployment/secrets/coins-inventory-preview.yaml
+/.deployment/secrets/coins-inventory-production.yaml
 /config/secrets/prod/prod.decrypt.private.php
 /public/bundles/
 /var/
