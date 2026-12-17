@@ -4,6 +4,81 @@
 All notable changes to this project will be documented in this file.
 <!--- END HEADER -->
 
+## 1.4.0 (2026-12-17)
+
+### Features
+
+* **deploy:** Manage environment secrets with SOPS (f67ec88)
+* Rebuild coin inventory service on Symfony 8.2 (2b46a60)
+* Add mcp inventory tools and profitability report (79bb643)
+* Restore basic coins collection command (9581dd4)
+
+### Bug Fixes
+
+* **mcp:** Return inventory list as structured content record (ccb4650)
+* **ci:** Publish images for release tags (7bf349b)
+* **deploy:** Update helm repository deployment docs (3e49c5f)
+* Use github token for ghcr publishing (2cb217b)
+* Coin pure weight calculator (10218a1)
+* Purchase amount rounding (bc8cc2f)
+* Minimal coin year changed to 1900 (ff18dfe)
+* Enable CORS (80fc54c)
+* Set default environment to prod (27693ba)
+* Disable auto ssh auto redirect (31561ce)
+* Enable Ingress (3ca3387)
+* Enable HPS (61b08a1)
+* Mount config as a file (1d0cfb6)
+* Wrong CPU limit has been changed to 500m (606248b)
+
+### Documentation
+
+* Add github pages project page (035cdfa)
+* Update readme (6c3bb28)
+* Changelog.md updated (acb9f94)
+
+### Tests
+
+* Behat tests (4896f8d)
+
+### Chores
+
+* Seed for preview (ff28941)
+* **release:** 1.3.1 (d48d07c)
+* Update deployment manifests (dbf4192)
+* **release:** 1.3.0 (3ce5340)
+* Update cleanup (77926fd)
+* Cleanup workflow (20f7621)
+* Deploy strategy change (b97a72c)
+* Change metadata (19d21a5)
+* **release:** 1.2.6 (29a345f)
+* **release:** 1.2.5 (d3cc7ce)
+* Update Inventory (fc30b4e)
+* **release:** 1.2.4 (a2984ef)
+* Release (92ad3e6)
+* Tmp fix (b006ab9)
+* Refactoring (a92fd31)
+* **release:** 1.2.2 (0415068)
+* **release:** 1.2.1 (12bc657)
+* **release:** 1.2.0 (a8c1d9e)
+* Bump symfony version and php 8.4 support (df833c7)
+* **release:** 1.1.1 (577fe29)
+* Add cs-rules (da711c8)
+* Update dependencies (6557d7c)
+* **release:** 1.1.0 (7bbbd55)
+* **release:** 1.0.10 (3a7c44e)
+* **release:** 1.0.9 (eac1e6c)
+* **release:** 1.0.8 (c97e37f)
+* **release:** 1.0.7 (5c493ca)
+* **release:** 1.0.6 (2eb090f)
+* **release:** 1.0.5 (05f494f)
+* **release:** 1.0.4 (d02e216)
+* **release:** 1.0.3 (7d58225)
+* **release:** 1.0.2 (a0bd801)
+* **release:** 1.0.1 (99c34ab)
+
+
+---
+
 ## 1.3.1 (2026-12-15)
 
 ### Chores
