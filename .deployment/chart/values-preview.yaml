@@ -37,6 +37,9 @@ ingress:
     geron.io/dns-scope: internal
     traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
 
+seed:
+  enabled: true
+
 autoscaling:
   enabled: false
 
