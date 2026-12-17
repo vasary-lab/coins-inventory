@@ -52,4 +52,4 @@ redis:
     size: 256Mi
 
 sopsSecret:
-    file: secrets/coins-inventory-preview.sops.yaml
+    file: .deployment/secrets/coins-inventory-preview.sops.yaml
