@@ -4,8 +4,6 @@ image:
   pullPolicy: IfNotPresent
 
 env:
-  - name: APP_DEBUG
-    value: "0"
   - name: DB_PASSWORD
     valueFrom:
       secretKeyRef:
@@ -52,4 +50,5 @@ redis:
     existingSecret: coins-inventory-redis-auth
     password: coins-inventory-preview
   storage:
+    keepAfterDelete: false
     size: 256Mi

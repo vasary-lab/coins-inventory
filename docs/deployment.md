@@ -21,7 +21,8 @@ Git/IDE state, tests, QA, docs, deployment tooling, `bin/release.php`, `assets/v
 build context. Symfony's empty `.env` stub
 is created inside the image. No Messenger worker image is needed until messaging is implemented.
 
-Production requires `APP_SECRET`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and for sign-in and the API
+Production requires `APP_SECRET`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` (production's `env` reads it from the
+`REDIS_PASSWORD` key of `coins-inventory-config`, so a `DB_PASSWORD` in `.env.prod` is ignored), and for sign-in and the API
 `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_ALLOWED_GROUP`, `API_KEY` (see
 [identity](modules/identity.md#configuration)). `TRUSTED_PROXIES` is optional. In production they are in the
 `coins-inventory-config` secret (`.env.prod`); preview mounts a Secret of the same name the same way

@@ -17,8 +17,6 @@ spec:
           tokenRef:
             secretName: coins-inventory-github
             key: token
-        # No preview for release pull requests (branch release/X.Y.Z): they change only the changelog, and preview.yml
-        # builds no image for them. Go regular expressions have no lookahead, hence the spelled-out "not release/".
         filters:
           - branchMatch: '^(?:[^r].*|r(?:[^e].*)?|re(?:[^l].*)?|rel(?:[^e].*)?|rele(?:[^a].*)?|relea(?:[^s].*)?|releas(?:[^e].*)?|release(?:[^/].*)?)$'
         requeueAfterSeconds: 60
