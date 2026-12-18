@@ -21,7 +21,9 @@ final readonly class RestoreInventoryHandler
      * @throws \App\Shared\Domain\ConcurrencyConflict when a coin changes while the inventory is restored
      * @throws \DateMalformedStringException
      * @throws \InvalidArgumentException
+     * @throws \JsonException
      * @throws \UnexpectedValueException
+     * @throws \ValueError
      */
     public function __invoke(): int
     {

@@ -21,8 +21,8 @@ Pages need an Authentik sign-in. For local work there is a shortcut that exists 
 open `http://localhost:8080/dev/login` — you are signed in as "Developer" and taken to the collection. In any other
 environment the route does not exist (and the controller refuses to run), so nothing of it reaches production.
 
-To look at the collection with your coins: `make console inventory:restore` loads the prepared 16 coins (it replaces
-what is stored). The API and MCP need the key from `.env.local` (`API_KEY`): `curl -H 'Authorization: Bearer <key>'
+To look at the collection with your coins: `make console inventory:restore` loads the prepared 16 coins; `make console
+inventory:seed` loads about 59 generated real investment coins, as in a preview (both replace what is stored). The API and MCP need the key from `.env.local` (`API_KEY`): `curl -H 'Authorization: Bearer <key>'
 http://localhost:8080/api/inventory`. Prices come from the real xaus.com, so the container needs internet access.
 The `OIDC_*` values in `.env.local` may stay placeholders; they are only used by `/login`.
 

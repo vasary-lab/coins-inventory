@@ -23,7 +23,9 @@ final readonly class RestoreInventoryCommand
      * @throws \App\Shared\Domain\ConcurrencyConflict
      * @throws \DateMalformedStringException
      * @throws \InvalidArgumentException
+     * @throws \JsonException
      * @throws \UnexpectedValueException
+     * @throws \ValueError
      */
     public function __invoke(SymfonyStyle $io): int
     {

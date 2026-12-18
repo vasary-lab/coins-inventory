@@ -37,10 +37,17 @@ expected version, refuse with `ConcurrencyConflict` if the stored one differs. `
 `CoinDetails` into a `Coin` for placing and updating alike.
 
 `Application\Handler\RestoreInventoryHandler` replaces every stored coin with `Application\PreparedCollection`, the
-collection recorded by hand (16 coins). Weight is the weight of the whole coin and purity its share of metal: a 1 oz
+collection recorded by hand (16 coins, read from `Resources/data/prepared-collection.json`). Weight is the weight of the whole coin and purity its share of metal: a 1 oz
 American Eagle or Krugerrand is 33.93 g of 22-karat gold (91.67 %) holding 31.10 g of pure gold; Maple Leaf, Buffalo,
 Kangaroo and Britannia 2024 on are 24-karat (99.99 %). (Until 2026-12-15 every coin was recorded as 31.1035 g at 99.99 %,
-the fine-gold weight, so the 22-karat coins showed 24K and a wrong weight; the value in pure metal was the same.) Console: `make console inventory:restore`.
+the fine-gold weight, so the 22-karat coins showed 24K and a wrong weight; the value in pure metal was the same.) Console: `make console inventory:restore`. Both collections are parsed by `Application\CoinFile` from JSON rows
+(id, name, description, price, metal, weight, purity, nominal, country, year, purchase date).
+
+`Application\Handler\SeedInventoryHandler` does the same with `Application\PreviewCollection`, the collection for preview
+environments (`seed.enabled` in the chart runs `inventory:seed`). It reads a fixed list of 59 coins from
+`Resources/data/preview-collection.json`: 18 real investment types (Maple Leaf, Krugerrand, American Eagle, Buffalo, Britannia,
+Kangaroo, Koala; gold, silver, platinum) with their real weight, fineness, face value and minting years. Prices are
+indicative (pure metal at a fixed price per gram plus a premium), not history. To change the set, edit the JSON.
 
 ## Reads
 
@@ -105,7 +112,7 @@ migrating the stored coins. An unreadable document fails the read instead of bei
 | `DELETE /api/inventory/{id}` | `inventory_remove` | 204; `If-Match` optional, 412 when outdated; 404 |
 | `GET /api/inventory/profitability` | `inventory_profitability` | Profit and loss per coin and per currency |
 | MCP | `inventory_list`, `inventory_place`, `inventory_update`, `inventory_remove`, `inventory_profitability` | The same, for agents; update and remove take an optional `version` and answer `conflict` |
-| Console | `inventory:restore` | Replaces the inventory with the prepared collection |
+| Console | `inventory:restore`, `inventory:seed` | Replaces the inventory with the prepared collection, or with the generated preview one |
 
 The pages' forms (`Presentation/Form/CoinForm`) take the price in major units with a point or a comma ("2765,50"),
 show every error at its field at once, keep what was typed, and carry a stateless CSRF token (`coin`) and the coin's

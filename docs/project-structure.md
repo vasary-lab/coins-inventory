@@ -48,6 +48,7 @@ QA configs have one authoritative home in `qa/`; there is no second root `phpcs.
 | `Infrastructure/Persistence/` | Repository implementations (Redis today) |
 | `Infrastructure/Acl/` | Adapters implementing `Application/Port/*` over another module's `Contracts` |
 | `Infrastructure/Symfony/services.yaml` | The module's DI, loaded automatically |
+| `Resources/data/` | Static data files the module reads (JSON), not code |
 | `Presentation/Http/` | Controllers; routes named `<module>_…` |
 | `Presentation/Console/`, `Presentation/Mcp/` | Console commands (`<module>:…`) and MCP tools |
 | `Presentation/Input/`, `Presentation/Json/` | Validated input DTOs and the JSON shape of the module's output |
