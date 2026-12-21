@@ -115,6 +115,7 @@ redis:
     limits:
       memory: 512Mi
   storage:
+    enabled: false
     keepAfterDelete: true
     storageClassName: local-path
     accessModes:

@@ -76,7 +76,7 @@ It needs only the Redis settings and outbound access to xaus.com. Preview does n
 application image with the application's `env`, `volumes` and `volumeMounts`. It carries the ArgoCD hook annotations
 `PostSync` (it runs after each sync, once the Deployment is healthy) and `BeforeHookCreation` (the previous Job is
 deleted first). It is off by default (`seed.enabled`) and on only in `values-preview.yaml`, so production never
-renders it. Every preview has its own Redis, so the generated coins reach nothing else. The command replaces the
+renders it. Every preview has its own Redis, so the generated coins reach nothing else. Preview's Redis is not persistent (`redis.storage.enabled: false`: no PVC, the operator runs it without a volume), so a recreated or restarted preview starts empty and the seed job refills it. The command replaces the
 inventory, so every sync (each push to the PR) resets coins added or edited on the preview. Its pods carry `app.kubernetes.io/name: <chart>-seed`, which neither the
 Service nor the Deployment selects.
 

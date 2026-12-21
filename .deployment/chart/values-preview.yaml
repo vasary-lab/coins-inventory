@@ -47,9 +47,6 @@ redis:
   nameOverride: coins-inventory-redis
   secret:
     existingSecret: coins-inventory-config
-  storage:
-    keepAfterDelete: false
-    size: 256Mi
 
 sopsSecret:
     file: secrets/coins-inventory-preview.sops.yaml

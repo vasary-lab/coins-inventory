@@ -61,6 +61,7 @@ redis:
   secret:
     existingSecret: coins-inventory-config
   storage:
+    enabled: true
     keepAfterDelete: true
     size: 256Mi
 

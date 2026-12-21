@@ -16,6 +16,7 @@ spec:
       {{- toYaml .Values.redis.resources | nindent 6 }}
     service:
       serviceType: ClusterIP
+  {{- if .Values.redis.storage.enabled }}
   storage:
     keepAfterDelete: {{ .Values.redis.storage.keepAfterDelete }}
     volumeClaimTemplate:
@@ -26,4 +27,5 @@ spec:
         resources:
           requests:
             storage: {{ .Values.redis.storage.size }}
+  {{- end }}
 {{- end }}
